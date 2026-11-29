@@ -187,6 +187,7 @@
   .reveal p{margin:0 0 9px;max-width:74ch;}
   .reveal .eqbig{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-weight:600;font-size:clamp(15px,2vw,19px);color:var(--control-dk);background:#eef5fb;border-radius:10px;padding:11px 14px;margin:4px 0 12px;display:inline-block;}
   .next{margin-top:6px;}
+  .pagenav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;flex-wrap:wrap;}
 
   .note{font-size:13px;color:var(--ink-soft);margin:10px 0 0;}
   .note b{color:var(--ink)}
@@ -341,7 +342,7 @@
     <div class="controls">
       <div class="panel">
         <h3><span class="dot" style="background:var(--blood-dark)"></span>Find it</h3>
-        <p class="sub">Click the part of the drawing each prompt describes.</p>
+        <p class="sub">Click each structure in the drawing, in order.</p>
         <ol id="hunt" style="margin:0;padding-left:20px;font-size:13.5px;line-height:1.9;"></ol>
         <div class="btnrow" style="margin-top:10px;"><button class="btn small" id="huntShow">Show all labels</button><button class="btn small" id="huntReset">Start over</button></div>
       </div>
@@ -353,21 +354,24 @@
 <section class="page" id="p-1b" hidden>
   <div class="crumb">Module 1 · GFR</div>
   <h2><span class="sid">1B</span> · Measure it</h2>
-  <p class="q"><b>Question.</b> A micropipette sits in Bowman's space and catches every drop of filtrate. How can two readings tell you how fast this nephron filters?</p>
+  <p class="q"><b>Question.</b> A fluorescent dye that is freely filtered is injected into the blood. It is filtered into Bowman's space and then carried down the tubule by the filtrate. How can its travel time tell you how fast this one nephron filters?</p>
   <div class="eqt" data-eq></div>
   <div class="grid g-2">
-    <div class="viz"><div class="glom-slot"></div></div>
+    <div class="viz">
+      <div class="viz-cap">Glomerulus and early proximal tubule · fluorescent dye · slowed down 20×</div>
+      <svg id="dyeSvg" viewBox="0 0 640 330" role="img" aria-label="Glomerulus and early proximal tubule with two measurement points A and B" style="border-radius:10px;border:1px solid var(--hair)"></svg>
+      <div class="viz-cap" style="margin-top:12px">Fluorescence at points A and B</div>
+      <div id="dyePlot"></div>
+    </div>
     <div class="controls">
       <div class="panel">
-        <h3><span class="dot" style="background:var(--box-line)"></span>Record + sample</h3>
-        <p class="sub">Start the collection, then take two snapshots of the pipette.</p>
-        <div class="btnrow">
-          <button class="btn primary" id="colStart">▶ Start collection</button>
-          <button class="btn" id="colSnap" disabled>📸 Snapshot</button>
-        </div>
-        <div class="collect"><span>Clock <b id="colT">0:00</b></span><span>Pipette <b id="colV">0.0 nL</b></span><div class="bar-prog"><i id="colBar"></i></div></div>
-        <table class="dtable"><thead><tr><th>Snapshot</th><th>Time</th><th>Volume</th></tr></thead><tbody id="snapBody"></tbody></table>
-        <div class="empty" id="snapEmpty">No snapshots yet.</div>
+        <h3><span class="dot" style="background:#2fd07a"></span>Dye transit experiment</h3>
+        <p class="sub">Inject the dye, watch it pass points A and B, then read when each trace peaks.</p>
+        <div class="btnrow"><button class="btn primary" id="dyeGo">▶ Inject dye</button></div>
+        <div class="collect"><span>Time since injection <b id="dyeT">0</b> ms</span></div>
+        <div class="held">Tubule inner diameter <b>25 µm</b>, so radius r = <b>12.5 µm</b><br>Length of tubule from A to B, L = <b>300 µm</b></div>
+        <div class="calc"><b>Tools you will need</b><br>velocity = L ÷ Δt (Δt = transit time)<br>flow = velocity × π r²<br>1 nL = 1,000,000 µm³<br>1 min = 60,000 ms</div>
+        <p class="note">The dye is a small dextran that is freely filtered and not reabsorbed, so it moves at the same speed as the fluid around it.</p>
       </div>
     </div>
   </div>
@@ -517,21 +521,21 @@
     <div class="viz">
       <div class="glom-slot"></div>
       <div class="chips">
-        <div class="chip"><div class="k">P_GC</div><div class="v" id="c-pgc">60</div></div>
+        <div class="chip"><div class="k">P<sub>GC</sub></div><div class="v" id="c-pgc">60</div></div>
         <div class="chip"><div class="k">RBF</div><div class="v" id="c-rbf">1000</div></div>
         <div class="chip"><div class="k">RPF</div><div class="v" id="c-rpf">600</div></div>
         <div class="chip"><div class="k">GFR</div><div class="v" id="c-gfr">125</div></div>
         <div class="chip"><div class="k">FF</div><div class="v" id="c-ff">0.21</div></div>
       </div>
       <div class="nfp">
-        <div class="nfp-lab"><span>Favor (P_GC + π_BS)</span><span>Oppose (P_BS + π_GC)</span></div>
+        <div class="nfp-lab"><span>Favor (P<sub>GC</sub> + π<sub>BS</sub>)</span><span>Oppose (P<sub>BS</sub> + π<sub>GC</sub>)</span></div>
         <div class="nfp-bar"><div class="favor" id="nfp-fav"></div><div class="oppose" id="nfp-opp"></div></div>
         <div class="nfp-form" id="nfp-form"></div>
       </div>
       <div class="panel" style="margin-top:14px;">
         <h3>Try a maneuver</h3>
         <div class="presets" id="glomPresets">
-          <button data-p="base">Baseline</button><button data-p="affC">Constrict afferent</button><button data-p="effC">Constrict efferent</button><button data-p="recipUp">Reciprocal, P_GC ↑</button><button data-p="recipDn">Reciprocal, P_GC ↓</button><button data-p="onc">High plasma protein</button>
+          <button data-p="base">Baseline</button><button data-p="affC">Constrict afferent</button><button data-p="effC">Constrict efferent</button><button data-p="recipUp">Reciprocal, P<sub>GC</sub> ↑</button><button data-p="recipDn">Reciprocal, P<sub>GC</sub> ↓</button><button data-p="onc">High plasma protein</button>
         </div>
         <p class="note" id="glomNote"></p>
       </div>
@@ -544,19 +548,19 @@
     <div class="controls">
       <div class="panel">
         <h3><span class="dot" style="background:var(--blood-dark)"></span>Arterioles &amp; perfusion</h3>
-        <div class="ctl"><div class="top"><label for="s-ra">Afferent resistance <span class="sym">R_a</span></label><output id="o-ra">1.0×</output></div><input id="s-ra" type="range" min="0.3" max="3" step="0.1" value="1"></div>
-        <div class="ctl"><div class="top"><label for="s-re">Efferent resistance <span class="sym">R_e</span></label><output id="o-re">1.0×</output></div><input id="s-re" type="range" min="0.3" max="3" step="0.1" value="1"></div>
+        <div class="ctl"><div class="top"><label for="s-ra">Afferent resistance <span class="sym">R<sub>a</sub></span></label><output id="o-ra">1.0×</output></div><input id="s-ra" type="range" min="0.3" max="3" step="0.1" value="1"></div>
+        <div class="ctl"><div class="top"><label for="s-re">Efferent resistance <span class="sym">R<sub>e</sub></span></label><output id="o-re">1.0×</output></div><input id="s-re" type="range" min="0.3" max="3" step="0.1" value="1"></div>
         <div class="ctl"><div class="top"><label for="s-hct">Hematocrit <span class="sym">Hct</span></label><output id="o-hct">0.40</output></div><input id="s-hct" type="range" min="0.2" max="0.6" step="0.01" value="0.40"></div>
         <div class="ctl"><div class="top"><label for="s-map">Arterial pressure <span class="sym">MAP</span></label><output id="o-map">100 mmHg</output></div><input id="s-map" type="range" min="40" max="200" step="5" value="100"></div>
         <label class="switch"><input type="checkbox" id="autoT"><span class="track"></span><span>Autoregulation</span></label>
       </div>
       <div class="panel">
         <h3><span class="dot" style="background:var(--tan-dark)"></span>Starling forces</h3>
-        <div class="ctl"><div class="top"><label>Glomerular hydrostatic pressure <span class="sym">P_GC</span></label><output id="f-pgc">60 mmHg</output></div></div>
+        <div class="ctl"><div class="top"><label>Glomerular hydrostatic pressure <span class="sym">P<sub>GC</sub></span></label><output id="f-pgc">60 mmHg</output></div></div>
         <div class="ctl"><div class="top"><label for="s-kf">Filtration coefficient <span class="sym">Kf</span></label><output id="o-kf">8.70</output></div><input id="s-kf" type="range" min="1.5" max="12" step="0.05" value="8.70"></div>
-        <div class="ctl"><div class="top"><label for="s-pbs">Bowman's hydrostatic pressure <span class="sym">P_BS</span></label><output id="o-pbs">15 mmHg</output></div><input id="s-pbs" type="range" min="5" max="35" step="1" value="15"></div>
-        <div class="ctl"><div class="top"><label for="s-pigc">Glomerular oncotic pressure <span class="sym">π_GC</span></label><output id="o-pigc">25 mmHg</output></div><input id="s-pigc" type="range" min="12" max="45" step="1" value="25"></div>
-        <div class="ctl"><div class="top"><label for="s-pibs">Bowman's oncotic pressure <span class="sym">π_BS</span></label><output id="o-pibs">0 mmHg</output></div><input id="s-pibs" type="range" min="0" max="12" step="1" value="0"></div>
+        <div class="ctl"><div class="top"><label for="s-pbs">Bowman's hydrostatic pressure <span class="sym">P<sub>BS</sub></span></label><output id="o-pbs">15 mmHg</output></div><input id="s-pbs" type="range" min="5" max="35" step="1" value="15"></div>
+        <div class="ctl"><div class="top"><label for="s-pigc">Glomerular oncotic pressure <span class="sym">π<sub>GC</sub></span></label><output id="o-pigc">25 mmHg</output></div><input id="s-pigc" type="range" min="12" max="45" step="1" value="25"></div>
+        <div class="ctl"><div class="top"><label for="s-pibs">Bowman's oncotic pressure <span class="sym">π<sub>BS</sub></span></label><output id="o-pibs">0 mmHg</output></div><input id="s-pibs" type="range" min="0" max="12" step="1" value="0"></div>
       </div>
     </div>
   </div>
@@ -694,7 +698,7 @@
         <h3><span class="dot" style="background:var(--vein-dark)"></span>Patient GFR</h3>
         <div class="ctl"><div class="top"><label for="s-gcr">GFR</label><output id="o-gcr">125 mL/min</output></div><input id="s-gcr" type="range" min="10" max="150" step="5" value="125"></div>
         <div class="btnrow"><button class="btn primary" id="crMeasure">Measure plasma creatinine</button><button class="btn small" id="crClear">Clear</button></div>
-        <div class="dwrap"><table class="dtable"><thead><tr><th>GFR</th><th>P_Cr (mg/dL)</th></tr></thead><tbody id="crBody"></tbody></table></div>
+        <div class="dwrap"><table class="dtable"><thead><tr><th>GFR</th><th>P<sub>Cr</sub> (mg/dL)</th></tr></thead><tbody id="crBody"></tbody></table></div>
       </div>
     </div>
   </div>
@@ -702,7 +706,7 @@
 </section>
 
 <footer>
-  <p><b>About the model.</b> Numbers come from simplified models written into this page. They resemble real values but are not clinically exact. Modules 1 to 3 model a single nephron with GFR = Kf · NFP and an average π_GC, plus small measurement noise. Module 4 uses size and charge sieving coefficients. Module 5 uses a series resistance circuit and integrates the Starling forces along the capillary, so π_GC rises as fluid leaves and filtration equilibrium can occur. Clearance uses mass balance, E = F − R + S and C = U·V̇ ⁄ P.</p>
+  <p><b>About the model.</b> Numbers come from simplified models written into this page. They resemble real values but are not clinically exact. Modules 1 to 3 model a single nephron with GFR = Kf · NFP and an average π<sub>GC</sub>, plus small measurement noise. Module 4 uses size and charge sieving coefficients. Module 5 uses a series resistance circuit and integrates the Starling forces along the capillary, so π<sub>GC</sub> rises as fluid leaves and filtration equilibrium can occur. Clearance uses mass balance, E = F − R + S and C = U·V̇ ⁄ P.</p>
 </footer>
 
 </div></main>
@@ -715,7 +719,7 @@
     <div class="gv-prompt" id="gvPrompt" hidden></div>
   </div>
 </div>
-<div id="bvHome" hidden><div class="bwrap" id="bv"><canvas id="bCanvas" width="1200" height="720" aria-label="Filtration barrier animation"></canvas><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px"><div id="bvLegend" class="note" style="margin:0 2px"></div><button class="btn small" id="bvPause">❚❚ Pause</button></div></div></div>
+<div id="bvHome" hidden><div class="bwrap" id="bv"><canvas id="bCanvas" width="1200" height="720" aria-label="Filtration barrier animation"></canvas><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px"><div id="bvLegend" class="note" style="margin:0 2px"></div><div class="btnrow" style="margin:0;flex-wrap:nowrap;flex:none"><button class="btn small primary" style="white-space:nowrap" id="bvStart">▶ Start</button><button class="btn small" style="white-space:nowrap" id="bvStop">■ Stop</button></div></div></div></div>
 <script>
 (function(){"use strict";
 /* =====================================================================
@@ -744,7 +748,7 @@ function save(){try{localStorage.setItem(STORE,JSON.stringify(PROG));}catch(e){}
 /* ---------------- module map ---------------- */
 var MODS=[
   {group:'Foundations: Building the Equation',id:'m1',num:'1',title:'GFR',subs:[['1a','Meet the glomerulus'],['1b','Measure it'],['1c','Scale up']]},
-  {id:'m2',num:'2',title:'Filtration pressures',subs:[['2a','Vary P_GC'],['2b','Hydrostatic back-pressure'],['2c','Oncotic pressure'],['2d','Net filtration pressure'],['2e','What sets P_GC']]},
+  {id:'m2',num:'2',title:'Filtration pressures',subs:[['2a','Vary P<sub>GC</sub>'],['2b','Hydrostatic back-pressure'],['2c','Oncotic pressure'],['2d','Net filtration pressure'],['2e','What sets P<sub>GC</sub>']]},
   {id:'m3',num:'3',title:'Filtration coefficient Kf',subs:[['3a','Hydraulic conductivity'],['3b','Filtration surface area'],['3c','Kf · the full equation']]},
   {id:'m4',num:'4',title:'Selectivity and filtration fraction',subs:[['4a','Relative permeability'],['4b','Sieving coefficients'],['4c','Filtration fraction'],['4d','Blood vs plasma']]},
   {group:'Applications',id:'m5',num:'5',title:'Control room',subs:[['5a','Full glomerulus'],['5b','Clinical cases'],['5c','Autoregulation']]},
@@ -763,7 +767,7 @@ function buildNav(){
     h+='<button class="nav-mod" data-mod="'+m.id+'"><span class="n">'+m.num+'</span><span class="t">'+esc(m.title)+'</span><span class="ck">✓</span></button>';
     if(m.subs.length){
       h+='<div class="nav-subs" data-subs="'+m.id+'">';
-      m.subs.forEach(function(s){h+='<button class="nav-sub" data-go="'+s[0]+'">'+s[0].toUpperCase()+' · '+esc(s[1])+'<span class="ck">✓</span></button>';});
+      m.subs.forEach(function(s){h+='<button class="nav-sub" data-go="'+s[0]+'">'+s[0].toUpperCase()+' · '+s[1]+'<span class="ck">✓</span></button>';});
       h+='</div>';
     }
   });
@@ -793,7 +797,7 @@ function go(pid,noScroll){
   current=pid;
   refreshNav();
   if(ENTER[pid]) ENTER[pid]();
-  renderFind(pid);
+  renderFind(pid); pageNav(pid);
   if(!noScroll) window.scrollTo(0,0);
   document.body.classList.remove('menu-open');
   if(history.replaceState) history.replaceState(null,'','#'+pid);
@@ -801,7 +805,7 @@ function go(pid,noScroll){
 function nextOf(pid){var i=ORDER.indexOf(pid);return i>=0&&i<ORDER.length-1?ORDER[i+1]:null;}
 
 /* ---------------- equation tracker ---------------- */
-var TERMS={gfr:'GFR',kf:'Kf',pgc:'P_GC',pbs:'P_BS',pigc:'π_GC',pibs:'π_BS',theta:'θ = C_filtrate ⁄ C_plasma',ff:'FF = GFR ⁄ RPF',rpf:'RPF = (1 − Hct) · RBF'};
+var TERMS={gfr:'GFR',kf:'Kf',pgc:'P<sub>GC</sub>',pbs:'P<sub>BS</sub>',pigc:'π<sub>GC</sub>',pibs:'π<sub>BS</sub>',theta:'θ = C<sub>filtrate</sub> ⁄ C<sub>plasma</sub>',ff:'FF = GFR ⁄ RPF',rpf:'RPF = (1 − Hct) · RBF'};
 var TERM_WHERE={gfr:'1B',pgc:'2A',pbs:'2B',pigc:'2C',pibs:'2D',kf:'3C',theta:'4A',ff:'4C',rpf:'4D'};
 function tok(k,fl){var on=!!PROG.terms[k];return '<span class="tok'+(on?' on':'')+(fl===k?' flash':'')+'" title="'+(on?'Discovered in ':'Find this in ')+TERM_WHERE[k]+'">'+(on?TERMS[k]:'? <small style="font-size:10px;margin-left:4px;opacity:.8">'+TERM_WHERE[k]+'</small>')+'</span>';}
 function renderEq(fl){
@@ -846,14 +850,19 @@ function renderFind(pid){
     }
     h+='</div>';
   });
-  if(solvedAll){
-    var nx=nextOf(pid);
-    if(nx) h+='<div class="next"><button class="btn primary" data-next="'+nx+'">Next: '+nx.toUpperCase()+' · '+esc(subTitle(nx))+' →</button></div>';
-  }
   host.innerHTML='<div class="find-h"><span>Your finding</span><span>'+(solvedAll?'✓ Found':'')+'</span></div>'+h;
   host.classList.toggle('solved',solvedAll);
   if(F.afterRender) F.afterRender();
+  pageNav(pid);
 }
+function pageNav(pid){
+  var sec=$('p-'+pid); if(!sec) return; var nav=qs('.pagenav',sec);
+  if(!nav){nav=document.createElement('div');nav.className='pagenav';sec.appendChild(nav);}
+  var i=ORDER.indexOf(pid),pv=i>0?ORDER[i-1]:null,nx=nextOf(pid),ok=!FINDS[pid]||allSolved(pid);
+  nav.innerHTML=(pv?'<button class="btn" data-nav="'+pv+'">← Back: '+pv.toUpperCase()+' · '+subTitle(pv)+'</button>':'<span></span>')
+    +(nx?(ok?'<button class="btn primary" data-nav="'+nx+'">Next: '+nx.toUpperCase()+' · '+subTitle(nx)+' →</button>':'<span class="note" style="margin:0;align-self:center">Answer the question above to continue</span>'):'');
+}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-nav]');if(b)go(b.dataset.nav);});
 function refreshGate(pid){
   var F=FINDS[pid]; if(!F) return;
   for(var i=0;i<F.steps.length;i++){
@@ -868,7 +877,7 @@ function solveStep(pid,i){
   PROG.done[stepKey(pid,i)]=true;
   if(st.onSolve) st.onSolve();
   if(allSolved(pid)){ PROG.done[pid]=true; if(FINDS[pid].onDone) FINDS[pid].onDone(); }
-  save(); renderFind(pid); refreshNav();
+  save(); renderFind(pid); pageNav(pid); refreshNav();
   var rv=qsa('[data-find="'+pid+'"] .reveal'), last=rv[rv.length-1]; if(last&&last.scrollIntoView){ var r=last.getBoundingClientRect(); if(r.bottom>window.innerHeight-20) last.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'nearest'}); }
   if(ENTER[pid]&&FINDS[pid].rerender!==false) ENTER[pid](true);
 }
@@ -917,13 +926,15 @@ function plot(host,o){
   (o.lines||[]).forEach(function(ln){ var pts=ln.pts.map(function(p){return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1);}); s+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+ln.c+'" stroke-width="'+(ln.w||2.2)+'"'+(ln.dash?' stroke-dasharray="'+ln.dash+'"':'')+' opacity="'+(ln.op||0.9)+'"/>'; });
   if(o.vline!=null) s+='<line x1="'+X(o.vline)+'" y1="'+T+'" x2="'+X(o.vline)+'" y2="'+(T+ph)+'" stroke="var(--control)" stroke-width="1.5" stroke-dasharray="4 3"/>';
   (o.pts||[]).forEach(function(p){ s+='<circle cx="'+X(p.x).toFixed(1)+'" cy="'+Y(p.y).toFixed(1)+'" r="'+(p.r||5.5)+'" fill="'+(p.hollow?'#fff':p.c)+'" stroke="'+(p.hollow?p.c:'#fff')+'" stroke-width="'+(p.hollow?2.2:1.6)+'"/>'; });
-  if(o.legend&&o.legend.length&&o.legendTop){ var gx=L; o.legend.forEach(function(lg){ s+=(lg.line?'<line x1="'+gx+'" y1="12" x2="'+(gx+26)+'" y2="12" stroke="'+lg.c+'" stroke-width="2.6"'+(lg.dash?' stroke-dasharray="'+lg.dash+'"':'')+'/>':'<circle cx="'+(gx+6)+'" cy="12" r="5" fill="'+lg.c+'"/>')+'<text x="'+(gx+(lg.line?32:16))+'" y="16" class="svg-sans" font-size="12" fill="var(--ink)">'+lg.t+'</text>'; gx+=(lg.line?40:22)+lg.t.length*6.6+18; }); }
+  if(o.legend&&o.legend.length&&o.legendTop){ var gx=L; o.legend.forEach(function(lg){ s+=(lg.line?'<line x1="'+gx+'" y1="12" x2="'+(gx+26)+'" y2="12" stroke="'+lg.c+'" stroke-width="2.6"'+(lg.dash?' stroke-dasharray="'+lg.dash+'"':'')+'/>':'<circle cx="'+(gx+6)+'" cy="12" r="5" fill="'+lg.c+'"/>')+'<text x="'+(gx+(lg.line?32:16))+'" y="16" class="svg-sans" font-size="12" fill="var(--ink)">'+lg.t+'</text>'; gx+=(lg.line?40:22)+String(lg.t).replace(/<[^>]+>/g,'').length*6.6+18; }); }
   else if(o.legend&&o.legend.length){ var lx=L+12, ly=T+14; o.legend.forEach(function(lg,i){ s+='<circle cx="'+lx+'" cy="'+(ly+i*17-4)+'" r="5" fill="'+lg.c+'"/><text x="'+(lx+10)+'" y="'+(ly+i*17)+'" class="svg-sans" font-size="11.5" fill="var(--ink)">'+lg.t+'</text>'; }); }
-  if(o.empty&&!(o.pts||[]).length) s+='<text x="'+(L+pw/2)+'" y="'+(T+ph/2)+'" text-anchor="middle" class="svg-sans" font-size="13" fill="#9aa6b2">'+o.empty+'</text>';
+  if(o.empty&&!(o.pts||[]).length&&!(o.lines||[]).length) s+='<text x="'+(L+pw/2)+'" y="'+(T+ph/2)+'" text-anchor="middle" class="svg-sans" font-size="13" fill="#9aa6b2">'+o.empty+'</text>';
   s+='<text x="'+(L+pw/2)+'" y="'+(H-6)+'" text-anchor="middle" class="svg-sans" font-size="12" fill="var(--ink-soft)">'+o.xLabel+'</text>';
   s+='<text x="15" y="'+(T+ph/2)+'" transform="rotate(-90 15 '+(T+ph/2)+')" text-anchor="middle" class="svg-sans" font-size="12" fill="var(--ink-soft)">'+o.yLabel+'</text>';
   if(o.extra) s+=o.extra(X,Y);
-  host.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto" role="img" aria-label="'+esc(o.aria||o.yLabel+' vs '+o.xLabel)+'">'+s+'</svg>';
+  s=s.replace(/<sub>([^<]*)<\/sub>/g,'<tspan dy="0.28em" font-size="78%">$1</tspan><tspan dy="-0.28em">\u200A</tspan>');
+  var strip=function(t){return String(t).replace(/<[^>]+>/g,'');};
+  host.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto" role="img" aria-label="'+esc(strip(o.aria||o.yLabel+' vs '+o.xLabel))+'">'+s+'</svg>';
 }
 function linFit(pts,throughOrigin){
   var n=pts.length; if(n<2) return null;
@@ -1004,7 +1015,7 @@ function pipMarkup(id){
     +'<line x1="'+(P.T[0]+P.u[0]*40+v[0]*-3.5)+'" y1="'+(P.T[1]+P.u[1]*40+v[1]*-3.5)+'" x2="'+(B[0]-P.u[0]*12+v[0]*-3.5)+'" y2="'+(B[1]-P.u[1]*12+v[1]*-3.5)+'" stroke="#fff" stroke-width="1.6" opacity=".85"/>'
     +'<circle cx="'+B[0].toFixed(1)+'" cy="'+B[1].toFixed(1)+'" r="11" fill="'+ROLEC[P.role]+'" stroke="#fff" stroke-width="2.2"/><text id="pipN-'+id+'" x="'+B[0].toFixed(1)+'" y="'+(B[1]+4.2).toFixed(1)+'" text-anchor="middle" class="svg-sans" font-size="12" font-weight="700" fill="#fff">1</text></g>';
 }
-var PIP_DESC={col:"Collection pipette in Bowman's space · filtrate flows <b>in</b>",colT:'Collection pipette in the early tubule · filtrate flows <b>in</b>',
+var PIP_DESC={col:"Collection pipette in Bowman's space · filtrate flows <b>in</b>",colT:'Sampling pipette in the early tubule · tubular fluid flows <b>in</b>; its inulin gives GFR',
   pcap:'Pressure pipette inside a glomerular capillary · no flow, reads pressure',pbs:"Pressure pipette in Bowman's space · no flow, reads pressure",
   inf:"Infusion pipette in Bowman's space · albumin flows <b>out</b>",samp:'Sample pipette in the afferent arteriole · blood flows <b>in</b>'};
 var GV={built:false,lobes:[],open:[],drops:[],spawnAcc:0,infAcc:0,sampAcc:0,phase:0,rpf:300,gfr:63,pips:{},colId:null,collected:0,cap:200,infRate:0,infLevel:1,onLoopClick:null,clickLoops:false};
@@ -1146,6 +1157,21 @@ function gvTick(dt){
     if(t>=1){d.el.remove();GV.drops.splice(k,1);}
   }
 }
+
+/* static copy of the same glomerulus, used inside other drawings (1B) */
+function glomStatic(){
+  var h='<rect x="232" y="456" width="18" height="112" fill="#bfe3c6" stroke="#3f7d4f" stroke-width="1.4"/><rect x="290" y="456" width="18" height="112" fill="#bfe3c6" stroke="#3f7d4f" stroke-width="1.4"/>';
+  for(var yy=478;yy<566;yy+=22){h+='<line x1="232" y1="'+yy+'" x2="250" y2="'+yy+'" stroke="#3f7d4f"/><line x1="290" y1="'+yy+'" x2="308" y2="'+yy+'" stroke="#3f7d4f"/>';}
+  h+='<path d="'+G.SPACE+'" fill="#fffdf6"/><path id="dyeSpaceG" d="'+G.SPACE+'" fill="#18c964" opacity="0"/>';
+  h+='<path d="'+G.CAPS_L+'" fill="#93a5f0" stroke="#2c3170" stroke-width="1.6"/><path d="'+G.CAPS_R+'" fill="#93a5f0" stroke="#2c3170" stroke-width="1.6"/>';
+  var glow='';
+  G.LOBES.forEach(function(o,i){var d=crPath(lobePoints(o,i));
+    h+='<path d="'+d+'" fill="none" stroke="#6b1d27" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="'+d+'" fill="none" stroke="#cf4a50" stroke-width="16.2" stroke-linecap="round" stroke-linejoin="round"/><path d="'+d+'" transform="translate(-1.6,-1.8)" fill="none" stroke="#f3a199" stroke-width="3.6" stroke-linecap="round" opacity=".7"/>';
+    glow+='<path d="'+d+'" fill="none" stroke="#18c964" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>';});
+  h+='<g id="dyeTuftG" opacity="0">'+glow+'</g>';
+  [[G.AFF,19],[G.EFF,14]].forEach(function(a){h+='<path d="'+a[0]+'" fill="none" stroke="#6b1d27" stroke-width="'+(a[1]+3.5)+'" stroke-linecap="round"/><path d="'+a[0]+'" fill="none" stroke="#cf4a50" stroke-width="'+a[1]+'" stroke-linecap="round"/>';});
+  return h;
+}
 /* =====================================================================
    Modules 1-3: measuring GFR and building the filtration equation
    ===================================================================== */
@@ -1158,13 +1184,13 @@ PROG.data=PROG.data||{};
 function rows(pid){return PROG.data[pid]||(PROG.data[pid]=[]);}
 
 /* ---------------- 1A · find the parts ---------------- */
-var HUNT=[['aff','The vessel that brings blood <b>in</b>'],['tuft','The capillary loops where blood is <b>filtered</b>'],['eff','The vessel that carries blood <b>out</b>'],['space','The space that <b>catches the filtrate</b>'],['caps','The wall that <b>encloses</b> that space']];
+var HUNT=[['aff','<b>Afferent arteriole</b> · the vessel that brings blood in'],['tuft','<b>Glomerular capillaries</b> · the loops where blood is filtered'],['eff','<b>Efferent arteriole</b> · the vessel that carries blood out'],['space',"<b>Bowman's space</b> · where the filtrate collects"],['caps',"<b>Bowman's capsule</b> · the wall that encloses that space"]];
 var HUNT_NAME={aff:'afferent arteriole',eff:'efferent arteriole',tuft:'glomerular capillaries',space:"Bowman's space",caps:"Bowman's capsule",tub:'tubule'};
 PROG.hunt=PROG.hunt||[];
 function renderHunt(msg){
   var h='',nextI=PROG.hunt.length;
   HUNT.forEach(function(x,i){var found=PROG.hunt.indexOf(x[0])>=0;
-    h+='<li style="'+(i===nextI?'font-weight:600;':found?'color:var(--ink-soft);':'color:#a9b6c4;')+'">'+x[1]+(found?' <span style="color:var(--favor)">✓ '+HUNT_NAME[x[0]]+'</span>':'')+(i===nextI&&msg?'<div style="font-weight:400;font-size:12.5px;color:#a34324">'+msg+'</div>':'')+'</li>';});
+    h+='<li style="'+(i===nextI?'font-weight:600;':found?'color:var(--ink-soft);':'color:#a9b6c4;')+'">'+x[1]+(found?' <span style="color:var(--favor)">✓</span>':'')+(i===nextI&&msg?'<div style="font-weight:400;font-size:12.5px;color:#a34324">'+msg+'</div>':'')+'</li>';});
   $('hunt').innerHTML=h;
   HUNT.forEach(function(x){gvLabel(x[0],PROG.hunt.indexOf(x[0])>=0);});
   gvLabel('tub',PROG.hunt.length>=HUNT.length);
@@ -1184,41 +1210,59 @@ FINDS['1a']={steps:[{
   opts:[['Back into the efferent arteriole',false,'Follow one droplet. It never re-enters a blood vessel.'],["Into Bowman's space, then down toward the tubule",true],['Out through the capsule wall',false,'The capsule wall holds the fluid in. Where is the only exit?']],
   reveal:"<p>That fluid is the <b>filtrate</b>: plasma pushed out of the capillaries, without the cells and large proteins. How fast it forms is the <b>glomerular filtration rate, GFR</b>. Next, you will measure it.</p>"}]};
 
-/* ---------------- 1B · record + sample ---------------- */
-var COL={running:false,t:0,V:0,dead:0,rate:63,snaps:[],cap:200,msg:''};
+/* ---------------- 1B · fluorescent dye transit (SNGFR) ---------------- */
 function colFmtT(t){var m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+(s<10?'0':'')+s;}
-function renderCol(){
-  $('colT').textContent=colFmtT(COL.t); $('colV').textContent=fmt(COL.V,1)+' nL';
-  $('colBar').style.width=(100*COL.V/COL.cap)+'%';
-  $('colSnap').disabled=!COL.running||COL.snaps.length>=2;
-  var b='';COL.snaps.forEach(function(s,i){b+='<tr><td>'+'AB'[i]+'</td><td>'+colFmtT(s.t)+' ('+fmt(s.t,0)+' s)</td><td>'+fmt(s.V,1)+' nL</td></tr>';});
-  $('snapBody').innerHTML=b; $('snapEmpty').hidden=COL.snaps.length>0;
-  if(COL.msg) $('snapEmpty').hidden=false, $('snapEmpty').textContent=COL.msg;
-  if(current==='1b'){gvCollect(COL.V,COL.cap);gvTags({col:'<b>'+fmt(COL.V,1)+' nL</b> at '+colFmtT(COL.t)});}
+var DYE={D:25,d:300,q:63,dt:140,t:0,running:false,done:false,t0:60,sA:110,sB:380,sigA:20,sigB:30,end:420,slow:20};
+function dyeSetup(){var area=Math.PI*Math.pow(DYE.D/2,2);DYE.q=63*(1+0.03*gauss());var v=DYE.q*1e6/60000/area;DYE.dt=DYE.d/v;
+  var vpx=(DYE.sB-DYE.sA)/DYE.dt;DYE.vpx=vpx;DYE.tA=DYE.t0+DYE.sA/vpx;DYE.tB=DYE.t0+DYE.sB/vpx;DYE.end=Math.ceil((DYE.tB+3*DYE.sigB+30)/50)*50;}
+dyeSetup();
+function dyeI(t,tp,sg){return Math.exp(-Math.pow((t-tp)/sg,2));}
+function buildDye(){
+  var path='M142.8,236 L142.8,250 C142.8,288 178,300 228,294 C300,286 316,206 392,206 C468,206 476,296 548,292 C598,289 616,270 636,262';
+  $('dyeSvg').innerHTML='<defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'
+   +'<rect width="640" height="340" fill="#ffffff"/>'
+   +'<path d="'+path+'" fill="none" stroke="#3f7d4f" stroke-width="35" stroke-linecap="round"/><path d="'+path+'" fill="none" stroke="#bfe3c6" stroke-width="32" stroke-linecap="round"/>'
+   +'<path id="dyeTube" d="'+path+'" fill="none" stroke="#fffdf6" stroke-width="17.6" stroke-linecap="round"/>'
+   +'<g transform="translate(24,4) scale(0.44)">'+glomStatic()+'</g>'
+   +'<path id="dyeBolus" d="'+path+'" fill="none" stroke="#00b84a" stroke-width="14" stroke-linecap="round" filter="url(#glow)" opacity="0"/>'
+   +'<g id="dyeMarks"></g>'
+   +'<text x="292" y="48" class="svg-sans" font-size="12.5" fill="var(--ink-soft)">glomerulus</text><text x="630" y="318" text-anchor="end" class="svg-sans" font-size="12.5" fill="#2f6b3e">early proximal tubule →</text>'
+   +'<text x="630" y="22" text-anchor="end" class="svg-mono" font-size="11.5" fill="var(--ink-soft)">t = <tspan id="dyeClock">0</tspan> ms</text>';
+  var tp=$('dyeTube'),L=tp.getTotalLength();DYE.L=L;DYE.sA=165;DYE.sB=Math.min(435,L-60);var m='';
+  [['A',DYE.sA],['B',DYE.sB]].forEach(function(x){var p=tp.getPointAtLength(x[1]),p2=tp.getPointAtLength(x[1]+1),a=Math.atan2(p2.y-p.y,p2.x-p.x)+Math.PI/2,dx=Math.cos(a)*22,dy=Math.sin(a)*22;if(dy>0){dx=-dx;dy=-dy;}
+    m+='<line x1="'+(p.x-dx)+'" y1="'+(p.y-dy)+'" x2="'+(p.x+dx)+'" y2="'+(p.y+dy)+'" stroke="#b07a00" stroke-width="2.4"/><circle cx="'+(p.x+dx*1.45)+'" cy="'+(p.y+dy*1.45)+'" r="11" fill="#ffd166" stroke="#b07a00"/><text x="'+(p.x+dx*1.45)+'" y="'+(p.y+dy*1.45+4.5)+'" text-anchor="middle" class="svg-sans" font-size="13" font-weight="700" fill="#3d2f08">'+x[0]+'</text>';});
+  var pm=tp.getPointAtLength((DYE.sA+DYE.sB)/2);
+  m+='<text x="470" y="130" text-anchor="middle" class="svg-mono" font-size="11.5" fill="#8a5d00">L = 300 µm from A to B along the tubule</text>';
+  $('dyeMarks').innerHTML=m; DYE.built=true; dyeSetup();
 }
-$('colStart').addEventListener('click',function(){
-  COL.running=true;COL.t=0;COL.dead=4+Math.random()*5;COL.V=COL.dead;COL.rate=63*(1+0.03*gauss());COL.snaps=[];COL.msg='';
-  $('colStart').textContent='↺ Restart collection';renderCol();refreshGate('1b');
-});
-$('colSnap').addEventListener('click',function(){
-  if(!COL.running||COL.snaps.length>=2) return;
-  COL.snaps.push({t:Math.round(COL.t),V:Math.round(COL.dead*10)/10+Math.round((COL.V-COL.dead)*10)/10});
-  renderCol();refreshGate('1b');
-});
-function tickCol(dt){
-  if(!COL.running) return;
-  var sp=6; COL.t+=dt*sp; COL.V+=COL.rate/60*dt*sp;
-  if(COL.V>=COL.cap){COL.V=COL.cap;COL.running=false;COL.msg=COL.snaps.length<2?'The pipette is full. Restart the collection and take your snapshots sooner.':'';}
-  renderCol();
+function renderDye(){
+  if(!DYE.built) buildDye();
+  var t=DYE.t,bol=$('dyeBolus');
+  $('dyeT').textContent=Math.round(t); $('dyeClock').textContent=Math.round(t);
+  $('dyeTuftG').setAttribute('opacity',(t>2?0.75*Math.exp(-Math.pow((t-30)/40,2)):0).toFixed(2));
+  $('dyeSpaceG').setAttribute('opacity',(t>15?0.4*Math.exp(-Math.pow((t-60)/40,2)):0).toFixed(2));
+  if(t>DYE.t0-10){var c=(t-DYE.t0)*DYE.vpx,sg=(DYE.sigA+(DYE.sigB-DYE.sigA)*clamp(c/DYE.sB,0,1.5))*DYE.vpx,len=Math.max(10,2.2*sg),st=c-len/2;
+    bol.setAttribute('stroke-dasharray',len.toFixed(1)+' '+(DYE.L+400));bol.setAttribute('stroke-dashoffset',(-st).toFixed(1));bol.setAttribute('opacity',clamp(1-(c-DYE.L)/120,0,1).toFixed(2));}
+  else bol.setAttribute('opacity',0);
+  var la=[],lb=[],tmax=DYE.done?DYE.end:t;
+  for(var x=0;x<=tmax;x+=2){la.push([x,dyeI(x,DYE.tA,DYE.sigA)]);lb.push([x,0.82*dyeI(x,DYE.tB,DYE.sigB)]);}
+  plot($('dyePlot'),{W:640,H:250,padT:30,legendTop:true,xMin:0,xMax:DYE.end,xStep:25,yMin:0,yMax:1.1,yStep:0.25,xLabel:'Time since injection (ms)',yLabel:'Fluorescence (a.u.)',
+    lines:(t>0||DYE.done)?[{pts:la,c:'#1aa35c',w:2.4},{pts:lb,c:'#d99a00',w:2.4}]:[],vline:DYE.running?t:null,
+    legend:[{c:'#1aa35c',t:'point A',line:true},{c:'#d99a00',t:'point B',line:true}],empty:(t>0||DYE.done)?null:'Press Inject dye'});
+  $('dyeGo').textContent=DYE.running?'Running…':DYE.done?'↺ Inject again':'▶ Inject dye'; $('dyeGo').disabled=DYE.running;
 }
-function snapRate(){var a=COL.snaps[0],b=COL.snaps[1];return (b.V-a.V)/((b.t-a.t)/60);}
-ENTER['1b']=function(){gvMount(qs('#p-1b .glom-slot'),{maxW:'600px',pips:['col']});gvRates(300,63);renderCol();};
-FINDS['1b']={steps:[{
-  gate:function(){if(COL.snaps.length<2)return 'Start the collection and take two snapshots, A and B.';if(COL.snaps[1].t-COL.snaps[0].t<10)return 'Your snapshots are too close together. Restart and leave at least 10 s between them.';return null;},
-  type:'num',q:function(){return 'Using snapshots A and B, how fast is this nephron filtering?';},unit:'nL/min',
-  ans:function(){return snapRate();},tol:{rel:0.06},hint:'Rate = change in volume ÷ change in time. Convert seconds to minutes.',
-  onSolve:function(){PROG.sn=COL.snaps.length===2?snapRate():63;unlock('gfr');},
-  reveal:function(){var r=PROG.sn||63;return '<p>The volume rose by ΔV over Δt, so this nephron filters about <b>'+fmt(r,0)+' nL/min</b>.</p><div class="eqbig">GFR = ΔV ⁄ Δt</div><p>Why two snapshots and not one? The pipette tip already held a few nanoliters when you started, so a single reading divided by the clock time would overestimate the rate. Subtracting two readings cancels that out. Real micropuncture studies use the same trick.</p>';}}]};
+$('dyeGo').addEventListener('click',function(){dyeSetup();DYE.t=0;DYE.running=true;DYE.done=false;renderDye();refreshGate('1b');});
+function tickDye(dt){if(!DYE.running)return;DYE.t+=dt*1000/DYE.slow;if(DYE.t>=DYE.end){DYE.t=DYE.end;DYE.running=false;DYE.done=true;refreshGate('1b');}renderDye();}
+ENTER['1b']=function(){renderDye();};
+FINDS['1b']={steps:[
+  {gate:function(){return DYE.done?null:'Inject the dye and let it pass both points.';},type:'num',
+   q:'Read the two traces. What is the dye transit time from A to B?',unit:'ms',ans:function(){return DYE.dt;},tol:{abs:12},
+   hint:'Transit time = the time of B\'s peak minus the time of A\'s peak.',
+   reveal:function(){return '<p>Point A peaked at about <b>'+fmt(DYE.tA,0)+' ms</b> and point B at about <b>'+fmt(DYE.tB,0)+' ms</b>, so the dye took about <b>'+fmt(DYE.dt,0)+' ms</b> to travel from A to B.</p>';}},
+  {type:'num',q:'The dye travelled a length L = 300 µm in that time, inside a tubule with radius r = 12.5 µm. How much fluid flows down this tubule each minute?',unit:'nL/min',
+   ans:function(){return DYE.q;},tol:{rel:0.12},hint:'Velocity = L ÷ Δt = 300 µm ÷ transit time. Flow = velocity × π × (12.5 µm)². Then convert: 1 nL = 1,000,000 µm³, and 1 min = 60,000 ms.',
+   onSolve:function(){PROG.sn=DYE.q;unlock('gfr');},
+   reveal:function(){var q=PROG.sn||DYE.q;return '<p>In '+fmt(DYE.dt,0)+' ms the dye carried along a 300 µm length of tubule, a volume of 300 × π × 12.5² ≈ 147,000 µm³. Dividing volume by time gives the flow:</p><div class="eqbig">SNGFR = (L × π r²) ⁄ Δt = ΔV ⁄ Δt</div><p>Here L is the length of tubule between A and B, r is the tubule radius, so L × π r² is the volume ΔV of that stretch of tubule, and Δt is the transit time.</p><p>This early in the tubule almost nothing has been reabsorbed yet, so the tubular flow equals the filtration rate of this one glomerulus: about <b>'+fmt(q,0)+' nL/min</b>, the <b>single-nephron GFR (SNGFR)</b>. From Module 2 on, this single-nephron value is simply called <b>GFR</b>. Researchers measure it this way with multiphoton fluorescence microscopy.</p><p>The classic alternative is micropuncture: inulin is infused into the blood, a pipette samples fluid from the tubule, and SNGFR is calculated as a single-nephron inulin clearance. You will see that kind of sampling pipette in Modules 2 and 3.</p>';}}]};
 
 /* ---------------- 1C · scale up ---------------- */
 function renderScale(){
@@ -1254,10 +1298,10 @@ function defExp(c){
   c.controls.forEach(function(k){sl+='<div class="ctl"><div class="top"><label for="x-'+c.id+'-'+k.k+'">'+k.label+(k.sym?' <span class="sym">'+k.sym+'</span>':'')+'</label><output id="xo-'+c.id+'-'+k.k+'"></output></div><input id="x-'+c.id+'-'+k.k+'" type="range" min="'+k.min+'" max="'+k.max+'" step="'+k.step+'" value="'+EXP_ST[c.id][k.k]+'"></div>';});
   var th='';c.cols.forEach(function(col){th+='<th>'+col[1]+'</th>';});
   var html='<section class="page" id="p-'+c.id+'" hidden><div class="crumb">'+c.crumb+'</div><h2><span class="sid">'+c.id.toUpperCase()+'</span> · '+c.title+'</h2>'
-    +'<p class="q"><b>Question.</b> '+c.q+'</p><div class="eqt" data-eq></div>'
-    +'<div class="viz"><div class="exp-viz"><div class="glom-slot"></div><div><div class="viz-cap">'+(c.plotCap||'Your data')+'</div><div id="plot-'+c.id+'"></div></div></div></div>'
+    +'<p class="q"><b>Question.</b> '+c.q+'</p>'+(c.plan?'<div class="callout" style="margin:0 0 14px">'+c.plan+'</div>':'')+'<div class="eqt" data-eq></div>'
+    +'<div class="viz"><div class="exp-viz"><div class="glom-slot"></div><div><div class="viz-cap">'+(c.plotCap||'Your data')+'</div><div id="plot-'+c.id+'"></div>'+(c.noTrend?'':'<p class="note" style="margin:4px 4px 0;font-size:12px">'+(c.origin?'The dashed line is the best-fit line through the origin, drawn once you have 2 or more points above 0.':'Dashed lines are best-fit lines, one per set of points, drawn once a set has 2 or more points with GFR above 0. Points at zero or below are left out of the fit, because once filtration stops the straight-line relationship no longer holds.')+'</p>')+'</div></div></div>'
     +'<div class="exp-ctl"><div class="panel"><h3><span class="dot" style="background:var(--control)"></span>Experiment</h3>'+(c.sub?'<p class="sub">'+c.sub+'</p>':'')+sl+'<div class="held" id="held-'+c.id+'"></div></div>'
-    +'<div class="panel"><h3><span class="dot" style="background:var(--box-line)"></span>Collect data</h3><div class="btnrow"><button class="btn primary" id="meas-'+c.id+'">'+(c.measLabel||'Collect for 1 min')+'</button><button class="btn small" id="clr-'+c.id+'">Clear data</button></div>'
+    +'<div class="panel"><h3><span class="dot" style="background:var(--box-line)"></span>Measure</h3><div class="btnrow"><button class="btn primary" id="meas-'+c.id+'">'+(c.measLabel||'Measure GFR')+'</button><button class="btn small" id="clr-'+c.id+'">Clear data</button></div>'
     +'<div class="collect"><span id="mst-'+c.id+'">Ready</span><div class="bar-prog"><i id="mbar-'+c.id+'"></i></div></div>'
     +'<div class="dwrap"><table class="dtable"><thead><tr>'+th+'</tr></thead><tbody id="tb-'+c.id+'"></tbody></table></div></div></div>'
     +'<div class="find" data-find="'+c.id+'"></div><div id="after-'+c.id+'"></div></section>';
@@ -1266,7 +1310,7 @@ function defExp(c){
   $('meas-'+c.id).addEventListener('click',function(){startMeasure(c.id);});
   $('clr-'+c.id).addEventListener('click',function(){PROG.data[c.id]=[];save();renderExp(c.id);refreshGate(c.id);});
   ENTER[c.id]=function(re){
-    if(!re) gvMount(qs('#p-'+c.id+' .glom-slot'),{compact:true,pips:c.pips||['col'],clickLoops:!!c.clickLoops,onLoopClick:c.onLoopClick,loops:loopArr(EXP_ST[c.id].loops)});
+    if(!re) gvMount(qs('#p-'+c.id+' .glom-slot'),{compact:true,pips:c.pips||['colT'],clickLoops:!!c.clickLoops,onLoopClick:c.onLoopClick,loops:loopArr(EXP_ST[c.id].loops)});
     renderExp(c.id);
   };
   if(c.find) FINDS[c.id]=c.find;
@@ -1279,7 +1323,7 @@ function renderExp(id){
   $('held-'+id).innerHTML=c.held(s,m);
   if(current===id){gvRates(m.rpf||300,m.gfr);gvLoops(loopArr(s.loops));if(c.vessels)gvVessels(s.ra,s.re);else gvVessels(1,1);gvTags(c.tags?c.tags(s,m):{});gvRead(c.read?c.read(s,m):null);gvInfuse(c.infuse?c.infuse(s):0);}
   var b='';R.forEach(function(r,i){b+='<tr'+(i===R.length-1&&r._new?' class="new"':'')+'>';c.cols.forEach(function(col,j){var v=col[2](r);b+='<td>'+(j===0&&c.colorKey?'<span class="sw" style="background:'+seriesColors(R,c.colorKey)[r[c.colorKey]]+'"></span>':'')+v+'</td>';});b+='</tr>';});
-  $('tb-'+id).innerHTML=b||'<tr><td colspan="'+c.cols.length+'" style="text-align:left;color:var(--ink-soft);font-family:Inter,sans-serif">No data yet. Set the slider and press Collect.</td></tr>';
+  $('tb-'+id).innerHTML=b||'<tr><td colspan="'+c.cols.length+'" style="text-align:left;color:var(--ink-soft);font-family:Inter,sans-serif">No data yet. Set the sliders and press Measure GFR.</td></tr>';
   R.forEach(function(r){delete r._new;});
   c.plot(id,R,s,m);
   if(c.after) c.after(id,R);
@@ -1291,12 +1335,12 @@ function startMeasure(id){
 }
 function tickMeasure(dt){
   if(!MEAS) return; MEAS.t+=dt/MEAS.dur; var f=clamp(MEAS.t,0,1),id=MEAS.id;
-  $('mbar-'+id).style.width=(f*100)+'%'; $('mst-'+id).innerHTML='Collecting <b>'+colFmtT(f*60)+'</b> · '+fmt(MEAS.row.gfr*f,1)+' nL';
+  $('mbar-'+id).style.width=(f*100)+'%'; $('mst-'+id).innerHTML='Sampling tubular fluid · <b>'+colFmtT(f*60)+'</b>';
   if(current===id) gvCollect(MEAS.row.gfr*f,Math.max(140,MEAS.row.gfr*1.15));
   if(MEAS.t>=1){
     var row=MEAS.row; row._new=true; rows(id).push(row); save();
     $('meas-'+id).disabled=false; qsa('#p-'+id+' .exp-ctl input[type=range]').forEach(function(x){x.disabled=false;});
-    $('mst-'+id).innerHTML=row.gfr>0?'Collected <b>'+fmt(row.gfr,1)+' nL</b> in 1:00 → '+fmt(row.gfr,1)+' nL/min':'<b>No filtrate collected.</b> At this setting the forces against filtration win, so GFR = 0.';
+    $('mst-'+id).innerHTML=row.gfr>0?'GFR <b>'+fmt(row.gfr,1)+' nL/min</b> (single-nephron inulin clearance)':'<b>GFR = 0.</b> At this setting the forces against filtration win, so nothing is filtered.';
     MEAS=null; renderExp(id); refreshGate(id);
   }
 }
@@ -1308,83 +1352,80 @@ function expScatter(id,R,o){
     var groups={};R.forEach(function(r){var k=o.series?r[o.series]:'all';(groups[k]=groups[k]||[]).push(r);});
     Object.keys(groups).forEach(function(k){
       var g=groups[k].filter(function(r){return r.gfr>1;}).map(function(r){return [o.x(r),r.gfr];});
-      var xs={};g.forEach(function(p){xs[p[0]]=1;}); if(Object.keys(xs).length<2&&!o.origin) return;
+      var xs={};g.forEach(function(p){xs[p[0]]=1;}); if(Object.keys(xs).length<2) return;
       var f=linFit(g,o.origin); if(!f||f.m<=0) return;
       var x0=o.origin?Math.max(o.xMin,0):Math.max(o.xMin,-f.b/f.m);
       lines.push({pts:[[x0,f.m*x0+f.b],[o.xMax,f.m*o.xMax+f.b]],c:o.series?col[groups[k][0][o.series]]:PAL[0],dash:'6 4',w:1.8});
     });
   }
   var legend=o.series?Object.keys(col).map(function(k){return {c:col[k],t:o.legend(+k)};}):null;
-  plot($('plot-'+id),{W:640,H:420,xMin:o.xMin,xMax:o.xMax,yMin:0,yMax:o.yMax,xStep:o.xStep,yStep:o.yStep,xLabel:o.xLabel,yLabel:'GFR, one nephron (nL/min)',pts:pts,lines:lines,legend:legend,vline:o.cur,empty:'Press Collect to add a point'});
+  plot($('plot-'+id),{W:640,H:420,xMin:o.xMin,xMax:o.xMax,yMin:0,yMax:o.yMax,xStep:o.xStep,yStep:o.yStep,xLabel:o.xLabel,yLabel:'GFR (nL/min)',pts:pts,lines:lines,legend:legend,vline:o.cur,empty:'Press Measure GFR to add a point'});
 }
 function gateDistinct(id,key,n,needPos){var R=rows(id),xs={},pos=0;R.forEach(function(r){xs[r[key]]=1;if(r.gfr>1)pos++;});
   if(Object.keys(xs).length<n) return 'Collect at least '+n+' points at different settings.';
-  if(needPos&&pos<needPos) return 'At least '+needPos+' of your points need some filtration. Try higher values too.';
+  if(needPos&&pos<needPos) return 'At least '+needPos+' of your points need GFR above 0. Try higher values too.';
   return null;}
 function gateSeries(id,skey,xkey,label,xname,kf){var R=rows(id),g={};kf=kf||function(k){return k;};
   R.forEach(function(r){var k=r[skey];g[k]=g[k]||{};if(r.gfr>1)g[k][r[xkey]]=1;});
   var keys=Object.keys(g).sort(function(a,b){return a-b;}),ok=keys.filter(function(k){return Object.keys(g[k]).length>=2;});
   if(ok.length>=2) return null;
   var status=keys.length?keys.map(function(k){var n=Object.keys(g[k]).length;return label+' '+kf(+k)+': <b>'+n+'</b>'+(n>=2?' ✓':'');}).join(' · '):'none yet';
-  return 'To compare lines you need <b>2 different '+label+' values</b>, each with <b>2 or more points at different '+xname+'</b> where GFR is above 0. A point with GFR = 0 cannot show where its line goes, so try higher '+xname+' (60 to 90).'
+  return 'To compare lines you need <b>2 different '+label+' values</b>, each with <b>2 or more points at different '+xname+'</b> where GFR is above 0. A point with GFR = 0 cannot show where its line goes, so include higher '+xname+'.'
     +'<br><span style="font-size:12.5px">Filtering points so far · '+status+' · lines ready: <b>'+ok.length+' of 2</b></span>';}
 var FINDS_AFTER_2D=null;
 var pg=function(r){return fmt(r.pgc,0);}, gf=function(r){return fmt(r.gfr,1);};
 var CR2='Module 2 · Filtration pressures', CR3='Module 3 · Filtration coefficient Kf';
-var readP=function(s){return 'Pipette readings<br>P_GC <b>'+fmt(s.pgc,0)+'</b> · P_BS <b>'+fmt(s.pbs,0)+'</b> mmHg';};
-var pgcCtl={k:'pgc',label:'Glomerular capillary hydrostatic pressure',sym:'P_GC',min:30,max:90,step:1,unit:'mmHg'};
+var readP=function(s){return 'Pipette readings<br>P<sub>GC</sub> <b>'+fmt(s.pgc,0)+'</b> · P<sub>BS</sub> <b>'+fmt(s.pbs,0)+'</b> mmHg';};
+var pgcCtl={k:'pgc',label:'Glomerular capillary hydrostatic pressure',sym:'P<sub>GC</sub>',min:30,max:90,step:1,unit:'mmHg'};
 
-defExp({id:'2a',pips:['pcap','col'],tags:function(s){return {pcap:'P_GC <b>'+fmt(s.pgc,0)+'</b> mmHg'};},crumb:CR2,title:'Vary P_GC',q:'Raise the hydrostatic pressure inside the glomerular capillaries, the push of the blood against their walls. How does the filtration rate respond?',
-  controls:[pgcCtl],held:function(){return 'Held constant · P_BS <b>15</b> mmHg · π_GC <b>30</b> mmHg';},
+defExp({id:'2a',plan:'<b>What is simulated.</b> You set the glomerular capillary hydrostatic pressure (P<sub>GC</sub>) directly; every other pressure is held constant. Each measurement samples tubular fluid from the early tubule and reports the glomerular filtration rate of this one nephron, measured as a single-nephron inulin clearance. From here on, GFR means this single-nephron value.<br><b>What to do.</b> Measure GFR at several P<sub>GC</sub> values, including some low ones, and find where filtration stops.',pips:['colT'],crumb:CR2,title:'Vary P<sub>GC</sub>',q:'Raise the hydrostatic pressure inside the glomerular capillaries, the push of the blood against their walls. How does the filtration rate respond?',
+  controls:[pgcCtl],held:function(){return 'Held constant · P<sub>BS</sub> <b>15</b> mmHg · π<sub>GC</sub> <b>30</b> mmHg';},
   measure:function(s,m){return {pgc:s.pgc,pbs:s.pbs,pigc:s.pigc,pibs:s.pibs,lp:1,loops:NLOBE,gfr:noisy(m.gfr)};},
-  cols:[['','P_GC (mmHg)',pg],['','GFR (nL/min)',gf]],
-  plot:function(id,R,s){expScatter(id,R,{x:function(r){return r.pgc;},xMin:30,xMax:90,xStep:10,yMax:200,yStep:50,xLabel:'P_GC (mmHg)',cur:s.pgc,trend:!FINDS[id].steps[0].gate()||isSolved(id,0)});},
-  find:{steps:[{gate:function(){return gateDistinct('2a','pgc',3,2);},type:'num',q:'Read your graph. At what P_GC does filtration stop?',unit:'mmHg',ans:45,tol:{abs:4},
+  cols:[['','P<sub>GC</sub> (mmHg)',pg],['','GFR (nL/min)',gf]],
+  plot:function(id,R,s){expScatter(id,R,{x:function(r){return r.pgc;},xMin:30,xMax:90,xStep:10,yMax:200,yStep:50,xLabel:'P<sub>GC</sub> (mmHg)',cur:s.pgc,trend:true});},
+  find:{steps:[{gate:function(){return gateDistinct('2a','pgc',3,2);},type:'num',q:'Read your graph. At what P<sub>GC</sub> does filtration stop?',unit:'mmHg',ans:45,tol:{abs:4},
     hint:'Follow your trend line down to where it meets GFR = 0.',onSolve:function(){unlock('pgc');},
-    reveal:'<p>Filtration starts only once P_GC passes about <b>45 mmHg</b>. Above that, each extra mmHg adds the same amount of GFR, so the line is straight.</p><div class="eqbig">GFR ∝ (P_GC − 45 mmHg)</div><p>Something pushes back with about 45 mmHg. The next two experiments find out what.</p>'}]}});
+    reveal:'<p>Filtration starts only once P<sub>GC</sub> passes about <b>45 mmHg</b>. Above that, each extra mmHg adds the same amount of GFR, so the line is straight.</p><div class="eqbig">GFR ∝ (P<sub>GC</sub> − 45 mmHg)</div><p>Something pushes back with about 45 mmHg. The next two experiments find out what.</p>'}]}});
 
-defExp({id:'2b',pips:['pcap','pbs','col'],tags:function(s){return {pcap:'P_GC <b>'+fmt(s.pgc,0)+'</b> mmHg',pbs:'P_BS <b>'+s.pbs+'</b> mmHg'};},crumb:CR2,title:'Hydrostatic back-pressure',q:'Fluid in Bowman\'s space has its own hydrostatic pressure, P_BS. What happens when it rises, for example when urine flow is blocked?',
-  sub:'Set P_BS, collect at two or more P_GC values, then change P_BS and repeat.',
-  controls:[{k:'pbs',label:"Bowman's space hydrostatic pressure",sym:'P_BS',min:5,max:35,step:1,unit:'mmHg'},pgcCtl],
-  held:function(){return 'Held constant · π_GC <b>30</b> mmHg';},colorKey:'pbs',
+defExp({id:'2b',plan:"<b>Why.</b> In 2A filtration stopped when P<sub>GC</sub> fell to about 45 mmHg, so something pushes back with about 45 mmHg. Here you test whether the hydrostatic pressure in Bowman's space (P<sub>BS</sub>) is part of that push-back.<br><b>What to do.</b> 1. Set P<sub>BS</sub>. 2. Measure GFR at two or three P<sub>GC</sub> values to draw a line. 3. Change P<sub>BS</sub> and repeat. 4. Compare where the two lines reach GFR = 0.",pips:['colT'],crumb:CR2,title:'Hydrostatic back-pressure',q:'Fluid in Bowman\'s space has its own hydrostatic pressure, P<sub>BS</sub>. What happens when it rises, for example when urine flow is blocked?',
+  controls:[{k:'pbs',label:"Bowman's space hydrostatic pressure",sym:'P<sub>BS</sub>',min:5,max:35,step:1,unit:'mmHg'},pgcCtl],
+  held:function(){return 'Held constant · π<sub>GC</sub> <b>30</b> mmHg';},colorKey:'pbs',
   measure:function(s,m){return {pgc:s.pgc,pbs:s.pbs,pigc:s.pigc,pibs:s.pibs,lp:1,loops:NLOBE,gfr:noisy(m.gfr)};},
-  cols:[['','P_BS',function(r){return fmt(r.pbs,0);}],['','P_GC',pg],['','GFR',gf]],
-  plot:function(id,R,s){expScatter(id,R,{x:function(r){return r.pgc;},series:'pbs',legend:function(v){return 'P_BS '+v+' mmHg';},xMin:30,xMax:90,xStep:10,yMax:220,yStep:50,xLabel:'P_GC (mmHg)',cur:s.pgc,trend:!FINDS[id].steps[0].gate()||isSolved(id,0)});},
-  find:{steps:[{gate:function(){return gateSeries('2b','pbs','pgc','P_BS','P_GC values');},type:'mcq',q:'When you raised P_BS, the P_GC where filtration stops…',
-    opts:[['did not change',false,'Compare where each colored trend line meets GFR = 0.'],['rose by the same amount that P_BS rose',true],['fell by the same amount that P_BS rose',false,'Higher P_BS makes filtration harder, not easier.'],['rose by twice as much as P_BS',false,'Measure the gap between the two lines at GFR = 0.']],
+  cols:[['','P<sub>BS</sub>',function(r){return fmt(r.pbs,0);}],['','P<sub>GC</sub>',pg],['','GFR',gf]],
+  plot:function(id,R,s){expScatter(id,R,{x:function(r){return r.pgc;},series:'pbs',legend:function(v){return 'P<sub>BS</sub> '+v+' mmHg';},xMin:30,xMax:90,xStep:10,yMax:220,yStep:50,xLabel:'P<sub>GC</sub> (mmHg)',cur:s.pgc,trend:true});},
+  find:{steps:[{gate:function(){return gateSeries('2b','pbs','pgc','P<sub>BS</sub>','P<sub>GC</sub> values');},type:'mcq',q:'When you raised P<sub>BS</sub>, the P<sub>GC</sub> where filtration stops…',
+    opts:[['did not change',false,'Compare where each colored trend line meets GFR = 0.'],['rose by the same amount that P<sub>BS</sub> rose',true],['fell by the same amount that P<sub>BS</sub> rose',false,'Higher P<sub>BS</sub> makes filtration harder, not easier.'],['rose by twice as much as P<sub>BS</sub>',false,'Measure the gap between the two lines at GFR = 0.']],
     onSolve:function(){unlock('pbs');},
     reveal:function(){var R=rows('2b'),g={};R.forEach(function(r){if(r.gfr>1)(g[r.pbs]=g[r.pbs]||[]).push([r.pgc,r.gfr]);});
-      var li=Object.keys(g).sort(function(a,b){return a-b;}).map(function(k){var f=linFit(g[k]);if(!f||f.m<=0)return '';var x0=-f.b/f.m;return '<li>P_BS <b>'+k+'</b> mmHg → filtration stops near P_GC <b>'+fmt(x0,0)+'</b> mmHg, which is '+k+' + '+fmt(x0-k,0)+'</li>';}).join('');
+      var li=Object.keys(g).sort(function(a,b){return a-b;}).map(function(k){var f=linFit(g[k]);if(!f||f.m<=0)return '';var x0=-f.b/f.m;return '<li>P<sub>BS</sub> <b>'+k+'</b> mmHg → filtration stops near P<sub>GC</sub> <b>'+fmt(x0,0)+'</b> mmHg, which is '+k+' + '+fmt(x0-k,0)+'</li>';}).join('');
       return '<p>Fluid in Bowman\'s space pushes back on the capillary wall. Raise it by 10 mmHg and the capillary needs 10 mmHg more just to break even. What matters is the <b>hydrostatic pressure difference</b> across the wall.</p>'
         +(li?'<p>Your trend lines:</p><ul style="margin:0 0 10px;padding-left:20px;font-size:13.5px">'+li+'</ul>':'')
-        +'<p>Every stopping point is P_BS <b>plus about 30 mmHg</b>. P_BS explains part of the push-back, but about 30 mmHg is left over whatever P_BS you choose. (Back in 2A, P_BS sat at its normal 15 mmHg, which is why filtration stopped at 15 + 30 = 45.)</p>'
-        +'<div class="eqbig">GFR ∝ (P_GC − P_BS) − 30</div><p><b>So where does the 30 come from?</b> Look at what you did <i>not</i> change. The “Held constant” box under the sliders lists one more pressure that stayed fixed the whole time, and it is 30 mmHg. Coincidence? In 2C you change that pressure and see whether the 30 changes with it.</p>';}}]}});
+        +'<p>Every stopping point is P<sub>BS</sub> <b>plus about 30 mmHg</b>. P<sub>BS</sub> explains part of the push-back, but about 30 mmHg is left over whatever P<sub>BS</sub> you choose. (Back in 2A, P<sub>BS</sub> sat at its normal 15 mmHg, which is why filtration stopped at 15 + 30 = 45.)</p>'
+        +'<div class="eqbig">GFR ∝ (P<sub>GC</sub> − P<sub>BS</sub>) − 30</div><p><b>So where does the 30 come from?</b> Look at what you did <i>not</i> change. The “Held constant” box under the sliders lists one more pressure that stayed fixed the whole time, and it is 30 mmHg. Coincidence? In 2C you change that pressure and see whether the 30 changes with it.</p>';}}]}});
 
-defExp({id:'2c',pips:['pcap','samp','col'],tags:function(s){return {pcap:'P_GC <b>'+fmt(s.pgc,0)+'</b> mmHg',samp:'plasma π_GC <b>'+s.pigc+'</b> mmHg'};},crumb:CR2,title:'Oncotic pressure',q:'Plasma is full of proteins that stay in the capillary. Does the amount of plasma protein change filtration?',
-  sub:'A plasma sample gives the oncotic pressure of the plasma proteins, π_GC. Set π_GC, collect at two or more P_GC values, then change π_GC and repeat.',
-  controls:[{k:'pigc',label:'Glomerular capillary oncotic pressure',sym:'π_GC',min:15,max:45,step:1,unit:'mmHg'},pgcCtl],
-  held:function(){return 'Held constant · P_BS <b>15</b> mmHg';},colorKey:'pigc',
+defExp({id:'2c',plan:'<b>Why.</b> P<sub>BS</sub> explained only part of the 45 mmHg. Here you test whether plasma proteins, measured as the oncotic pressure π<sub>GC</sub> in a blood sample, explain the rest.<br><b>What to do.</b> 1. Set π<sub>GC</sub>. 2. Measure GFR at two or three P<sub>GC</sub> values. 3. Change π<sub>GC</sub> and repeat. 4. Compare where the two lines reach GFR = 0.',pips:['samp','colT'],tags:function(s){return {samp:'plasma π<sub>GC</sub> <b>'+s.pigc+'</b> mmHg'};},crumb:CR2,title:'Oncotic pressure',q:'Plasma is full of proteins that stay in the capillary. Does the amount of plasma protein change filtration?',
+  controls:[{k:'pigc',label:'Glomerular capillary oncotic pressure',sym:'π<sub>GC</sub>',min:15,max:45,step:1,unit:'mmHg'},pgcCtl],
+  held:function(){return 'Held constant · P<sub>BS</sub> <b>15</b> mmHg';},colorKey:'pigc',
   measure:function(s,m){return {pgc:s.pgc,pbs:s.pbs,pigc:s.pigc,pibs:s.pibs,lp:1,loops:NLOBE,gfr:noisy(m.gfr)};},
-  cols:[['','π_GC',function(r){return fmt(r.pigc,0);}],['','P_GC',pg],['','GFR',gf]],
-  plot:function(id,R,s){expScatter(id,R,{x:function(r){return r.pgc;},series:'pigc',legend:function(v){return 'π_GC '+v+' mmHg';},xMin:30,xMax:90,xStep:10,yMax:260,yStep:50,xLabel:'P_GC (mmHg)',cur:s.pgc,trend:!FINDS[id].steps[0].gate()||isSolved(id,0)});},
-  find:{steps:[{gate:function(){return gateSeries('2c','pigc','pgc','π_GC','P_GC values');},type:'mcq',q:'Raising the oncotic pressure π_GC…',
-    opts:[['made filtration start at a lower P_GC',false,'Look at which colored line sits further right.'],['made filtration start at a higher P_GC',true],['had no effect on filtration',false,'Compare the colored lines at the same P_GC.']],
+  cols:[['','π<sub>GC</sub>',function(r){return fmt(r.pigc,0);}],['','P<sub>GC</sub>',pg],['','GFR',gf]],
+  plot:function(id,R,s){expScatter(id,R,{x:function(r){return r.pgc;},series:'pigc',legend:function(v){return 'π<sub>GC</sub> '+v+' mmHg';},xMin:30,xMax:90,xStep:10,yMax:260,yStep:50,xLabel:'P<sub>GC</sub> (mmHg)',cur:s.pgc,trend:true});},
+  find:{steps:[{gate:function(){return gateSeries('2c','pigc','pgc','π<sub>GC</sub>','P<sub>GC</sub> values');},type:'mcq',q:'Raising the oncotic pressure π<sub>GC</sub>…',
+    opts:[['made filtration start at a lower P<sub>GC</sub>',false,'Look at which colored line sits further right.'],['made filtration start at a higher P<sub>GC</sub>',true],['had no effect on filtration',false,'Compare the colored lines at the same P<sub>GC</sub>.']],
     onSolve:function(){unlock('pigc');},
-    reveal:'<p>Plasma proteins are too big to cross the filter, so they stay behind and pull water back into the capillary by osmosis. This pull is the <b>oncotic pressure</b>, π_GC. Unlike P_GC and P_BS, it is not fluid pushing. It is protein pulling water toward itself, and it works against filtration, so it is subtracted.</p><div class="eqbig">GFR ∝ (P_GC − P_BS) − π_GC</div><p>That was the missing 30 mmHg from 2B. At the normal P_BS of 15 mmHg, 15 of back-pressure plus 30 of protein pull adds up to the 45 mmHg you found in 2A.</p>'}]}});
+    reveal:'<p>Plasma proteins are too big to cross the filter, so they stay behind and pull water back into the capillary by osmosis. This pull is the <b>oncotic pressure</b>, π<sub>GC</sub>. Unlike P<sub>GC</sub> and P<sub>BS</sub>, it is not fluid pushing. It is protein pulling water toward itself, and it works against filtration, so it is subtracted.</p><div class="eqbig">GFR ∝ (P<sub>GC</sub> − P<sub>BS</sub>) − π<sub>GC</sub></div><p>That was the missing 30 mmHg from 2B. At the normal P<sub>BS</sub> of 15 mmHg, 15 of back-pressure plus 30 of protein pull adds up to the 45 mmHg you found in 2A.</p>'}]}});
 
-defExp({id:'2d',pips:['pcap','inf','colT'],infuse:function(s){return s.pibs>0?1.2+s.pibs*0.5:0;},tags:function(s){return {pcap:'P_GC <b>'+fmt(s.pgc,0)+'</b> mmHg',inf:s.pibs>0?'π_BS <b>'+s.pibs+'</b> mmHg':'<b>off</b> (set π_BS above 0)'};},crumb:CR2,title:'Net filtration pressure',q:'Normally the filtrate has almost no protein. What if you put some protein into Bowman\'s space?',
-  sub:'Pipette 2 infuses albumin into Bowman\'s space, raising its oncotic pressure π_BS. Filtrate is now collected further down, in the early tubule. Set π_BS, collect at two or more P_GC values, then change π_BS and repeat.',
-  controls:[{k:'pibs',label:"Bowman's space oncotic pressure",sym:'π_BS',min:0,max:12,step:1,unit:'mmHg'},pgcCtl],
-  held:function(){return 'Held constant · P_BS <b>15</b> · π_GC <b>30</b> mmHg';},colorKey:'pibs',
+defExp({id:'2d',plan:"<b>Why.</b> Normally the filtrate has almost no protein, so its oncotic pressure (π<sub>BS</sub>) is about 0. Here pipette 1 infuses albumin into Bowman's space so you can see what protein on that side does. Tubular fluid is sampled further down, in the early tubule.<br><b>What to do.</b> Measure GFR at two or three P<sub>GC</sub> values with π<sub>BS</sub> at 0, then raise π<sub>BS</sub> and repeat.",pips:['inf','colT'],infuse:function(s){return s.pibs>0?1.2+s.pibs*0.5:0;},tags:function(s){return {inf:s.pibs>0?'π<sub>BS</sub> <b>'+s.pibs+'</b> mmHg':'<b>off</b> (set π<sub>BS</sub> above 0)'};},crumb:CR2,title:'Net filtration pressure',q:'Normally the filtrate has almost no protein. What if you put some protein into Bowman\'s space?',
+  controls:[{k:'pibs',label:"Bowman's space oncotic pressure",sym:'π<sub>BS</sub>',min:0,max:12,step:1,unit:'mmHg'},pgcCtl],
+  held:function(){return 'Held constant · P<sub>BS</sub> <b>15</b> · π<sub>GC</sub> <b>30</b> mmHg';},colorKey:'pibs',
   measure:function(s,m){return {pgc:s.pgc,pbs:s.pbs,pigc:s.pigc,pibs:s.pibs,lp:1,loops:NLOBE,gfr:noisy(m.gfr)};},
-  cols:[['','π_BS',function(r){return fmt(r.pibs,0);}],['','P_GC',pg],['','GFR',gf]],
-  plot:function(id,R,s){expScatter(id,R,{x:function(r){return r.pgc;},series:'pibs',legend:function(v){return 'π_BS '+v+' mmHg';},xMin:30,xMax:90,xStep:10,yMax:260,yStep:50,xLabel:'P_GC (mmHg)',cur:s.pgc,trend:!FINDS[id].steps[0].gate()||isSolved(id,0)});},
+  cols:[['','π<sub>BS</sub>',function(r){return fmt(r.pibs,0);}],['','P<sub>GC</sub>',pg],['','GFR',gf]],
+  plot:function(id,R,s){expScatter(id,R,{x:function(r){return r.pgc;},series:'pibs',legend:function(v){return 'π<sub>BS</sub> '+v+' mmHg';},xMin:30,xMax:90,xStep:10,yMax:260,yStep:50,xLabel:'P<sub>GC</sub> (mmHg)',cur:s.pgc,trend:true});},
   after:function(){ if(FINDS['2d']) FINDS['2d'].afterRender(); },
   find:{steps:[
-    {gate:function(){return gateSeries('2d','pibs','pgc','π_BS','P_GC values');},type:'mcq',q:'Putting protein into Bowman\'s space…',
-     opts:[['slowed filtration',false,'Compare the colored lines at the same P_GC.'],['sped filtration up',true],['had no effect',false,'Compare the colored lines at the same P_GC.']],
+    {gate:function(){return gateSeries('2d','pibs','pgc','π<sub>BS</sub>','P<sub>GC</sub> values');},type:'mcq',q:'Putting protein into Bowman\'s space…',
+     opts:[['slowed filtration',false,'Compare the colored lines at the same P<sub>GC</sub>.'],['sped filtration up',true],['had no effect',false,'Compare the colored lines at the same P<sub>GC</sub>.']],
      onSolve:function(){unlock('pibs');},
-     reveal:'<p>Protein on the Bowman\'s side pulls water toward it, so it <b>favors</b> filtration. Normally π_BS is close to 0 because a healthy filter holds protein back (Module 4 shows why).</p><div class="eqbig">NFP = (P_GC − P_BS) − (π_GC − π_BS)</div><p>The first bracket is the <b>hydrostatic</b> pressure difference (fluid pushing out). The second is the <b>oncotic</b> pressure difference (proteins pulling water back). Together they make the <b>net filtration pressure</b>. Here is every point you collected in 2A to 2D, replotted against it:</p><div id="collapsePlot" style="max-width:720px;margin:4px 0 8px;background:#fff;border:1px solid var(--hair);border-radius:12px;padding:8px"></div>'},
+     reveal:'<p>Protein on the Bowman\'s side pulls water toward it, so it <b>favors</b> filtration. Normally π<sub>BS</sub> is close to 0 because a healthy filter holds protein back (Module 4 shows why).</p><div class="eqbig">NFP = (P<sub>GC</sub> − P<sub>BS</sub>) − (π<sub>GC</sub> − π<sub>BS</sub>)</div><p>The first bracket is the <b>hydrostatic</b> pressure difference (fluid pushing out). The second is the <b>oncotic</b> pressure difference (proteins pulling water back). Together they make the <b>net filtration pressure</b>. Here is every point you collected in 2A to 2D, replotted against it:</p><div id="collapsePlot" style="max-width:720px;margin:4px 0 8px;background:#fff;border:1px solid var(--hair);border-radius:12px;padding:8px"></div>'},
     {gate:function(){var n=0;['2a','2b','2c','2d'].forEach(function(p){rows(p).forEach(function(r){if(r.gfr>1)n++;});});return n<4?'Collect a few more filtering points in 2A to 2D.':null;},
      type:'num',q:'Your four experiments now fall on one line through the origin. What is its slope?',unit:'nL/min per mmHg',ans:4.2,tol:{abs:0.45},hint:'Pick a point on the line: slope = GFR ÷ NFP.',
      reveal:'<p>Different pressures, one rule: <b>GFR = k · NFP</b>, with k ≈ 4.2 nL/min for every mmHg of net pressure. What sets k? That is Module 3.</p>'}
@@ -1396,17 +1437,16 @@ function collapse2d(){
   ['2a','2b','2c','2d'].forEach(function(p){rows(p).forEach(function(r){var n=r.pgc-r.pbs-r.pigc+r.pibs;pts.push({x:n,y:r.gfr,c:src[p]});if(r.gfr>1)all.push([n,r.gfr]);});});
   var lines=[];if(isSolved('2d',1)){var f=linFit(all,true);if(f)lines.push({pts:[[0,0],[60,f.m*60]],c:'var(--ink)',dash:'6 4',w:1.8});}
   plot(host,{W:720,H:340,padT:34,legendTop:true,xMin:-30,xMax:60,xStep:10,yMin:0,yMax:260,yStep:50,xLabel:'Net filtration pressure, NFP (mmHg)',yLabel:'GFR (nL/min)',pts:pts,lines:lines,
-    legend:[{c:PAL[0],t:'2A · P_GC'},{c:PAL[1],t:'2B · P_BS'},{c:PAL[2],t:'2C · π_GC'},{c:PAL[3],t:'2D · π_BS'}]});
+    legend:[{c:PAL[0],t:'2A · P<sub>GC</sub>'},{c:PAL[1],t:'2B · P<sub>BS</sub>'},{c:PAL[2],t:'2C · π<sub>GC</sub>'},{c:PAL[3],t:'2D · π<sub>BS</sub>'}]});
 }
 FINDS_AFTER_2D=collapse2d;
-defExp({id:'2e',pips:['pcap','col'],tags:function(s,m){return {pcap:'P_GC <b>'+fmt(m.pgc,0)+'</b> mmHg'};},crumb:CR2,title:'What sets P_GC',q:'In a real kidney nobody sets P_GC with a pump. The arterioles on either side of the glomerulus do. Which way does each one push it?',
-  sub:'Constrict or relax each arteriole. The pipette reads P_GC directly.',
-  controls:[{k:'ra',label:'Afferent arteriole resistance',sym:'R_a',min:0.4,max:3,step:0.1,f:function(v){return fmt(v,1)+'×';}},{k:'re',label:'Efferent arteriole resistance',sym:'R_e',min:0.4,max:3,step:0.1,f:function(v){return fmt(v,1)+'×';}}],
+defExp({id:'2e',noTrend:true,plan:'<b>What is simulated.</b> Arterial pressure is fixed at 100 mmHg. You change the resistance of the afferent and efferent arterioles; the model calculates P<sub>GC</sub> (blue dot on the chart) and the plasma flow through the glomerulus.<br><b>What to do.</b> Constrict one arteriole at a time, measure, and compare P<sub>GC</sub> with the baseline of 60 mmHg.',pips:['colT'],crumb:CR2,title:'What sets P<sub>GC</sub>',q:'In a real kidney nobody sets P<sub>GC</sub> with a pump. The arterioles on either side of the glomerulus do. Which way does each one push it?',
+  controls:[{k:'ra',label:'Afferent arteriole resistance',sym:'R<sub>a</sub>',min:0.4,max:3,step:0.1,f:function(v){return fmt(v,1)+'×';}},{k:'re',label:'Efferent arteriole resistance',sym:'R<sub>e</sub>',min:0.4,max:3,step:0.1,f:function(v){return fmt(v,1)+'×';}}],
   model:function(s){var h=hemoSN(s.ra,s.re,s.map);var g=snGFR({pgc:h.pgc,pbs:15,pigc:30,pibs:0});h.gfr=g.gfr;return h;},vessels:true,
-  held:function(){return 'Held constant · arterial pressure <b>100</b> mmHg · renal vein pressure <b>4</b> mmHg · P_BS <b>15</b> mmHg · π_GC <b>30</b> mmHg';},
+  held:function(){return 'Held constant · arterial pressure <b>100</b> mmHg · renal vein pressure <b>4</b> mmHg · P<sub>BS</sub> <b>15</b> mmHg · π<sub>GC</sub> <b>30</b> mmHg';},
   read:function(s,m){return 'Plasma flow into the glomerulus <b>'+fmt(m.rpf,0)+'</b> nL/min';},
   measure:function(s,m){return {ra:s.ra,re:s.re,pgc:m.pgc,rpf:m.rpf,gfr:noisy(m.gfr)};},
-  cols:[['','R_a',function(r){return fmt(r.ra,1);}],['','R_e',function(r){return fmt(r.re,1);}],['','P_GC',pg],['','Plasma flow',function(r){return fmt(r.rpf,0);}],['','GFR',gf]],
+  cols:[['','R<sub>a</sub>',function(r){return fmt(r.ra,1);}],['','R<sub>e</sub>',function(r){return fmt(r.re,1);}],['','P<sub>GC</sub>',pg],['','Plasma flow',function(r){return fmt(r.rpf,0);}],['','GFR',gf]],
   plotCap:'Pressure along the vessels (live)',
   plot:function(id,R,s,m){
     var st=[['Artery',m.map],['Interlobular',m.ppre],['Afferent',m.pgc+(m.ppre-m.pgc)*0.5],['Glomerulus',m.pgc],['Efferent',m.pperi+(m.pgc-m.pperi)*0.35],['Peritubular',m.pperi],['Vein',m.pv]];
@@ -1416,44 +1456,43 @@ defExp({id:'2e',pips:['pcap','col'],tags:function(s,m){return {pcap:'P_GC <b>'+f
       extra:function(X,Y){var t='';st.forEach(function(p,i){t+='<text x="'+X(i)+'" y="'+(Y(p[1])-11)+'" text-anchor="middle" class="svg-mono" font-size="11" font-weight="600" fill="var(--ink)">'+fmt(p[1],0)+'</text><text x="'+X(i)+'" y="'+(Y(0)+22)+'" text-anchor="middle" class="svg-sans" font-size="11.5" fill="var(--ink-soft)">'+p[0]+'</text>';});return t;}});
   },
   find:{steps:[{gate:function(){var R=rows('2e'),a=R.some(function(r){return r.ra>=1.5;}),e=R.some(function(r){return r.re>=1.5;});
-      return (a&&e)?null:'Collect at least one point with the afferent constricted (R_a ≥ 1.5×) and one with the efferent constricted (R_e ≥ 1.5×).';},
+      return (a&&e)?null:'Collect at least one point with the afferent constricted (R<sub>a</sub> ≥ 1.5×) and one with the efferent constricted (R<sub>e</sub> ≥ 1.5×).';},
     type:'mcq',q:'Which pair matches your data?',
-    opts:[['Constrict afferent: P_GC rises · Constrict efferent: P_GC falls',false,'Check the P_GC column for each case.'],['Constrict afferent: P_GC falls · Constrict efferent: P_GC rises',true],['Both raise P_GC',false,'Check the afferent rows again.'],['Both lower P_GC',false,'Check the efferent rows again.']],
-    reveal:'<p>The glomerulus sits between two resistors in series. Squeeze the upstream one (afferent) and less pressure reaches the capillaries. Squeeze the downstream one (efferent) and pressure backs up into them, like a dam. Either way total resistance rises, so <b>plasma flow falls in both cases</b>.</p><div class="eqbig">Blood flow = ΔP ⁄ (R_a + R_e + …)</div><p>This is how the body tunes GFR from moment to moment without changing blood pressure.</p>'}]}});
+    opts:[['Constrict afferent: P<sub>GC</sub> rises · Constrict efferent: P<sub>GC</sub> falls',false,'Check the P<sub>GC</sub> column for each case.'],['Constrict afferent: P<sub>GC</sub> falls · Constrict efferent: P<sub>GC</sub> rises',true],['Both raise P<sub>GC</sub>',false,'Check the afferent rows again.'],['Both lower P<sub>GC</sub>',false,'Check the efferent rows again.']],
+    reveal:'<p>The glomerulus sits between two resistors in series. Squeeze the upstream one (afferent) and less pressure reaches the capillaries. Squeeze the downstream one (efferent) and pressure backs up into them, like a dam. Either way total resistance rises, so <b>plasma flow falls in both cases</b>.</p><div class="eqbig">Blood flow = ΔP ⁄ (R<sub>a</sub> + R<sub>e</sub> + …)</div><p>This is how the body tunes GFR from moment to moment without changing blood pressure.</p>'}]}});
 
-defExp({id:'3a',crumb:CR3,title:'Hydraulic conductivity',q:'Keep every pressure fixed and change only how easily water passes through the capillary wall, its hydraulic conductivity. What happens to GFR?',
-  controls:[{k:'lp',label:'Hydraulic conductivity',sym:'L_p',min:0.25,max:2,step:0.05,f:function(v){return fmt(v,2)+'×';}}],
+defExp({id:'3a',origin:true,plan:'<b>What is simulated.</b> All four pressures are fixed, so the net filtration pressure stays at 15 mmHg. You change only the hydraulic conductivity (L<sub>p</sub>): how easily water crosses the capillary wall.<br><b>What to do.</b> Measure GFR at three or more L<sub>p</sub> values.',crumb:CR3,title:'Hydraulic conductivity',q:'Keep every pressure fixed and change only how easily water passes through the capillary wall, its hydraulic conductivity. What happens to GFR?',
+  controls:[{k:'lp',label:'Hydraulic conductivity',sym:'L<sub>p</sub>',min:0.25,max:2,step:0.05,f:function(v){return fmt(v,2)+'×';}}],
   held:function(s,m){return 'Held constant · NFP <b>'+fmt(m.nfp,0)+'</b> mmHg (both hydrostatic and both oncotic pressures fixed)';},read:function(s){return 'Hydraulic conductivity <b>'+fmt(s.lp,2)+'×</b> normal';},
   measure:function(s,m){return {lp:s.lp,pgc:s.pgc,pbs:s.pbs,pigc:s.pigc,pibs:s.pibs,loops:NLOBE,gfr:noisy(m.gfr)};},
-  cols:[['','L_p',function(r){return fmt(r.lp,2)+'×';}],['','GFR',gf]],
-  plot:function(id,R,s){expScatter(id,R,{x:function(r){return r.lp;},xMin:0,xMax:2,xStep:0.25,yMax:140,yStep:20,xLabel:'Hydraulic conductivity L_p (× normal)',cur:s.lp,trend:isSolved(id,0),origin:true});},
-  find:{steps:[{gate:function(){return gateDistinct('3a','lp',3);},type:'mcq',q:'Doubling the hydraulic conductivity L_p…',
+  cols:[['','L<sub>p</sub>',function(r){return fmt(r.lp,2)+'×';}],['','GFR',gf]],
+  plot:function(id,R,s){expScatter(id,R,{x:function(r){return r.lp;},xMin:0,xMax:2,xStep:0.25,yMax:140,yStep:20,xLabel:'Hydraulic conductivity L<sub>p</sub> (× normal)',cur:s.lp,trend:true,origin:true});},
+  find:{steps:[{gate:function(){return gateDistinct('3a','lp',3);},type:'mcq',q:'Doubling the hydraulic conductivity L<sub>p</sub>…',
     opts:[['adds a fixed 10 nL/min',false,'Compare GFR at 1× and 2×.'],['doubles GFR',true],['has no effect, because the pressures did not change',false,'Look at your data: did GFR change?'],['halves GFR',false,'More permeable means water passes more easily.']],
-    reveal:'<p>Same push, twice the leakiness, twice the flow. GFR is proportional to the filter\'s <b>hydraulic conductivity</b>, L_p. The line runs through the origin: a filter that lets no water through filters nothing.</p><div class="eqbig">GFR ∝ L_p · NFP</div>'}]}});
+    reveal:'<p>Same push, twice the leakiness, twice the flow. GFR is proportional to the filter\'s <b>hydraulic conductivity</b>, L<sub>p</sub>. The line runs through the origin: a filter that lets no water through filters nothing.</p><div class="eqbig">GFR ∝ L<sub>p</sub> · NFP</div>'}]}});
 
 function toggleLoop3b(i){var s=EXP_ST['3b'];var arr=loopArr(s.loops);var n=s.loops;if(arr[i]){n=i;}else{n=i+1;}s.loops=clamp(n,1,NLOBE);renderExp('3b');}
-defExp({id:'3b',crumb:CR3,title:'Filtration surface area',q:'The walls of the capillary loops are the filtering surface. What happens to GFR when some loops close and that surface area shrinks?',
-  sub:'Use the slider, or click a loop in the drawing.',clickLoops:true,onLoopClick:function(i){toggleLoop3b(i);},
+defExp({id:'3b',origin:true,plan:'<b>What is simulated.</b> All pressures and L<sub>p</sub> are fixed. You open or close capillary loops, which changes the filtration surface area (S). Use the slider or click a loop in the drawing.<br><b>What to do.</b> Measure GFR with three or more different numbers of open loops.',crumb:CR3,title:'Filtration surface area',q:'The walls of the capillary loops are the filtering surface. What happens to GFR when some loops close and that surface area shrinks?',
+  clickLoops:true,onLoopClick:function(i){toggleLoop3b(i);},
   controls:[{k:'loops',label:'Open capillary loops (filtration surface area)',sym:'S',min:1,max:NLOBE,step:1,f:function(v){return v+' of '+NLOBE;}}],
-  held:function(s,m){return 'Held constant · NFP <b>'+fmt(m.nfp,0)+'</b> mmHg · L_p <b>1.00×</b>';},read:function(s){return 'Open loops <b>'+s.loops+' of '+NLOBE+'</b>';},
+  held:function(s,m){return 'Held constant · NFP <b>'+fmt(m.nfp,0)+'</b> mmHg · L<sub>p</sub> <b>1.00×</b>';},read:function(s){return 'Open loops <b>'+s.loops+' of '+NLOBE+'</b>';},
   measure:function(s,m){return {loops:s.loops,lp:1,pgc:s.pgc,pbs:s.pbs,pigc:s.pigc,pibs:s.pibs,gfr:noisy(m.gfr)};},
   cols:[['','Open loops',function(r){return r.loops;}],['','GFR',gf]],
-  plot:function(id,R,s){expScatter(id,R,{x:function(r){return r.loops;},xMin:0,xMax:NLOBE,xStep:1,yMax:80,yStep:20,xLabel:'Open capillary loops (filtration surface area)',cur:s.loops,trend:isSolved(id,0),origin:true});},
+  plot:function(id,R,s){expScatter(id,R,{x:function(r){return r.loops;},xMin:0,xMax:NLOBE,xStep:1,yMax:80,yStep:20,xLabel:'Open capillary loops (filtration surface area)',cur:s.loops,trend:true,origin:true});},
   find:{steps:[{gate:function(){return gateDistinct('3b','loops',3);},type:'mcq',q:'Closing capillary loops…',
     opts:[['lowers GFR in proportion to the filter area left',true],['does not change GFR, because the same blood flows through the loops still open',false,'Check your table: did GFR change?'],['stops filtration as soon as any loop closes',false,'Check your points with a few loops closed.']],
-    reveal:'<p>Each open loop adds <b>filtration surface area</b>, S: the area of glomerular capillary wall that fluid can cross. Mesangial cells can contract and close loops, and kidney disease destroys whole glomeruli. Both shrink S.</p><div class="eqbig">GFR ∝ S · L_p · NFP</div>'}]}});
+    reveal:'<p>Each open loop adds <b>filtration surface area</b>, S: the area of glomerular capillary wall that fluid can cross. Mesangial cells can contract and close loops, and kidney disease destroys whole glomeruli. Both shrink S.</p><div class="eqbig">GFR ∝ S · L<sub>p</sub> · NFP</div>'}]}});
 
-defExp({id:'3c',pips:['pcap','col'],tags:function(s){return {pcap:'P_GC <b>'+fmt(s.pgc,0)+'</b> mmHg'};},crumb:CR3,title:'Kf · the full equation',q:'Change the filter and the pressure together. On a plot of GFR against net filtration pressure, what decides how steep each line is?',
-  sub:'Pick a filter setting, collect at a few P_GC values, then change the filter and repeat.',
-  controls:[{k:'lp',label:'Hydraulic conductivity',sym:'L_p',min:0.5,max:2,step:0.25,f:function(v){return fmt(v,2)+'×';}},{k:'loops',label:'Open loops',sym:'S',min:2,max:NLOBE,step:1,f:function(v){return v+' of '+NLOBE;}},pgcCtl],
-  held:function(s,m){return 'Filter now · slope would be L_p × S × 4.2 = <b>'+fmt(m.kf,2)+'</b><br>NFP <b>'+fmt(m.nfp,0)+'</b> mmHg';},colorKey:'kfk',
+defExp({id:'3c',plan:'<b>What to do.</b> Pick a filter setting (L<sub>p</sub> and S), measure GFR at two or three P<sub>GC</sub> values, then change the filter and repeat. Each filter setting gives its own line on the plot of GFR against net filtration pressure (NFP).',pips:['colT'],crumb:CR3,title:'Kf · the full equation',q:'Change the filter and the pressure together. On a plot of GFR against net filtration pressure, what decides how steep each line is?',
+  controls:[{k:'lp',label:'Hydraulic conductivity',sym:'L<sub>p</sub>',min:0.5,max:2,step:0.25,f:function(v){return fmt(v,2)+'×';}},{k:'loops',label:'Open loops',sym:'S',min:2,max:NLOBE,step:1,f:function(v){return v+' of '+NLOBE;}},pgcCtl],
+  held:function(s,m){return 'Filter now · slope would be L<sub>p</sub> × S × 4.2 = <b>'+fmt(m.kf,2)+'</b><br>NFP <b>'+fmt(m.nfp,0)+'</b> mmHg';},colorKey:'kfk',
   measure:function(s,m){return {lp:s.lp,loops:s.loops,kfk:Math.round(m.kf*100)/100,pgc:s.pgc,pbs:s.pbs,pigc:s.pigc,pibs:s.pibs,nfp:m.nfp,gfr:noisy(m.gfr)};},
   cols:[['','Filter',function(r){return fmt(r.lp,2)+'× · '+r.loops;}],['','NFP',function(r){return fmt(r.nfp,0);}],['','GFR',gf]],
-  plot:function(id,R,s,m){expScatter(id,R,{x:function(r){return r.nfp;},series:'kfk',legend:function(v){return 'L_p × S setting '+fmt(v/4.2,2);},xMin:-15,xMax:45,xStep:15,yMax:300,yStep:50,xLabel:'NFP (mmHg)',cur:m.nfp,trend:!FINDS[id].steps[0].gate()||isSolved(id,0)});},
-  find:{steps:[{gate:function(){return gateSeries('3c','kfk','nfp','filter','P_GC values',function(k){return fmt(k/4.2,2)+'×';});},type:'mcq',q:'What sets the slope of each line?',
-    opts:[['P_GC alone',false,'P_GC moves you along a line, not between lines.'],['The filter itself: hydraulic conductivity × filtration surface area',true],['π_GC',false,'π_GC was held constant here.'],['Nothing, every line has the same slope',false,'Compare the colored lines.']],
+  plot:function(id,R,s,m){expScatter(id,R,{x:function(r){return r.nfp;},series:'kfk',legend:function(v){return 'L<sub>p</sub> × S setting '+fmt(v/4.2,2);},xMin:-15,xMax:45,xStep:15,yMax:300,yStep:50,xLabel:'NFP (mmHg)',cur:m.nfp,trend:true});},
+  find:{steps:[{gate:function(){return gateSeries('3c','kfk','nfp','filter','P<sub>GC</sub> values',function(k){return fmt(k/4.2,2)+'×';});},type:'mcq',q:'What sets the slope of each line?',
+    opts:[['P<sub>GC</sub> alone',false,'P<sub>GC</sub> moves you along a line, not between lines.'],['The filter itself: hydraulic conductivity × filtration surface area',true],['π<sub>GC</sub>',false,'π<sub>GC</sub> was held constant here.'],['Nothing, every line has the same slope',false,'Compare the colored lines.']],
     onSolve:function(){unlock('kf');},
-    reveal:'<p>The slope is the <b>filtration coefficient</b>, Kf = L_p × S. It packs everything about the filter, how leaky its wall is and how much wall there is, into one number.</p><div class="eqbig">GFR = Kf · [(P_GC − P_BS) − (π_GC − π_BS)]</div><p><b>You built the whole equation.</b> For one nephron Kf ≈ 4.2 nL/min per mmHg. For both kidneys (≈ 2 million nephrons) it is about 8.4 mL/min per mmHg.</p>'}]}});
+    reveal:'<p>The slope is the <b>filtration coefficient</b>, Kf = L<sub>p</sub> × S. It packs everything about the filter, how leaky its wall is and how much wall there is, into one number.</p><div class="eqbig">GFR = Kf · [(P<sub>GC</sub> − P<sub>BS</sub>) − (π<sub>GC</sub> − π<sub>BS</sub>)]</div><p><b>You built the whole equation.</b> For one nephron Kf ≈ 4.2 nL/min per mmHg. For both kidneys (≈ 2 million nephrons) it is about 8.4 mL/min per mmHg.</p>'}]}});
 
 FINDS['2d'].afterRender=function(){ if(FINDS_AFTER_2D) FINDS_AFTER_2D(); };
 /* =====================================================================
@@ -1471,6 +1510,7 @@ var MOL4=[
   {k:'albumin',n:'Albumin',sh:'Alb',c:'#1f4f9a',r:3.55,z:-1,pr:7.8,w:2.4,conc:0.6},
   {k:'igg',n:'IgG',c:'#566573',r:5.5,z:0,pr:9.8,w:0.9,conc:0.07}
 ];
+var REAL={water:300,na:300*0.140/55.5,cl:300*0.104/55.5};
 var M4={};MOL4.forEach(function(m){M4[m.k]=m;});
 var SIEVE={r50:2.204,n:8.96,c:3.15};
 function theta(r,z,charge,size){var r50=SIEVE.r50*(1+0.5*size),n=SIEVE.n*(1-0.25*size);return 1/(1+Math.pow(r/r50,n)*Math.exp(-z*SIEVE.c*(1-charge)));}
@@ -1478,30 +1518,42 @@ function thK(k,ch,sz){if(k==='water')return 1;var m=M4[k];return theta(m.r,m.z,c
 
 var BX=236,BX2=286,CW=600,CH=360;
 var BV={gen:0,clock:0,led:[],built:false,parts:[],acc:{},on:{},ff:0.21,flow:1,rbc:false,hct:0.4,rbcFlow:1,charge:0,size:0,cnt:{in:0,f:0,out:0},showCounts:false};
-var ON4A={water:1,na:1,cl:1,glucose:1,inulin:0,myoglobin:0,hemoglobin:0,albumin:1,igg:0};
+var NOTE4A='Not realistic proportions · each molecule type is drawn at a similar rate so you can watch it cross. Real plasma has about 230 Na⁺ ions for every albumin, and about 400 water molecules (hidden here) for every Na⁺. Molecule sizes are not to scale.';
+var ON4A={water:0,na:1,cl:1,glucose:1,inulin:0,myoglobin:0,hemoglobin:0,albumin:1,igg:0};
 function bvMount(slot,cfg){
   slot.appendChild($('bv'));
   if(!BV.built){BV.ctx=$('bCanvas').getContext('2d');BV.ctx.setTransform(2,0,0,2,0,0);BV.built=true;
 }
-  BV.on=cfg.on; BV.rbc=!!cfg.rbc; BV.parts=[]; BV.acc={}; bvResetCount(); BV.paused=false; $('bvPause').textContent='❚❚ Pause';
+  BV.on=cfg.on; BV.rbc=!!cfg.rbc; BV.real=!!cfg.real; BV.parts=[]; BV.acc={}; bvResetCount(); bvSetRun(!cfg.stopped);
   var keys=MOL4.filter(function(m){return BV.on[m.k];});
-  $('bvLegend').innerHTML=(cfg.legend===false?'':keys.map(function(m){return '<span style="white-space:nowrap;margin-right:12px"><span class="mdot" style="background:'+m.c+';vertical-align:-1px"></span> '+m.n+'</span>';}).join('')+(BV.rbc?'<span style="white-space:nowrap"><span class="mdot" style="background:#c9363f;vertical-align:-1px"></span> Red blood cell</span>':''));
+  $('bvLegend').innerHTML=(cfg.legend===false?'':keys.map(function(m){return '<span style="white-space:nowrap;margin-right:12px"><span class="mdot" style="background:'+m.c+';vertical-align:-1px"></span> '+m.n+'</span>';}).join('')+(BV.rbc?'<span style="white-space:nowrap"><span class="mdot" style="background:#c9363f;vertical-align:-1px"></span> Red blood cell</span>':'')+(cfg.note?'<br><span style="font-size:11.5px">'+cfg.note+'</span>':''));
   // pre-fill so the picture is populated immediately
   for(var i=0;i<420;i++) bvTick(0.05,true);
   bvResetCount();
 }
-function bvResetCount(){BV.gen++;BV.led=[];BV.cnt={in:0,f:0,out:0};}
-function bvCounts(){var cut=BV.clock-9,by={};for(var i=0;i<BV.led.length;i++){var e=BV.led[i];if(e.t>cut)break;var b=by[e.k]=by[e.k]||{in:0,f:0};b.in++;if(e.f)b.f++;}var w=by.water||{in:0,f:0};BV.by=by;BV.cnt={in:w.in,f:w.f,out:w.in-w.f};return BV.cnt;}
+// each molecule is tallied the moment its trip through the capillary ends: across the wall (filtered) or out the bottom (efferent)
+function bvResetCount(){BV.gen++;BV.by={};BV.cnt={in:0,f:0,out:0};}
+function bvTally(k,f){var b=BV.by[k]=BV.by[k]||{in:0,f:0};b.in++;if(f)b.f++;}
+// new filtration settings: re-draw the fate of molecules still in the capillary so the stream stays at steady state
+// (a molecule partway down is less likely to be a filtering one, because most of those have already crossed)
+function bvReroll(){BV.parts.forEach(function(p){if(p.st!=='cap'||p.k==='rbc')return;var f=BV.ff*thK(p.k,BV.charge,BV.size),q=clamp((320-Math.max(p.y,30))/290,0,1),pf=f*q/(f*q+(1-f)||1);
+  p.fil=Math.random()<pf; if(p.fil)p.yt=Math.max(p.y,30)+Math.random()*(320-Math.max(p.y,30));});}
+// after a settings change, fast-forward unseen until the capillary holds only molecules that entered under the new settings
+function bvSettle(){var n=Math.ceil((CH/(46*BV.flow)+2)/0.05);for(var i=0;i<n;i++)bvTick(0.05,true);bvResetCount();bvDraw();}
+function bvCounts(){var w=BV.by.water||{in:0,f:0};BV.cnt={in:w.in,f:w.f,out:w.in-w.f};return BV.cnt;}
+function bvSetRun(on){BV.paused=!on;$('bvStart').disabled=on;$('bvStop').disabled=!on;if(BV.built&&!on)bvDraw();}
 function bvSpawn(k){
   var m=M4[k],isR=(k==='rbc'),r=isR?10:m.pr;
   var p={k:k,r:r,c:isR?'#c9363f':m.c,x:r+4+Math.random()*(BX-2*r-8),y:-r,vx:0,vy:0,st:'cap',yt:30+Math.random()*290};
   p.fil=!isR&&Math.random()<BV.ff*thK(k,BV.charge,BV.size);
-  p.gen=BV.gen; BV.parts.push(p); if(k!=='rbc') BV.led.push({t:BV.clock,f:p.fil,k:k});
+  p.gen=BV.gen; BV.parts.push(p);
 }
 function bvTick(dt,silent){
   if(!BV.built||(BV.paused&&!silent)) return; dt=Math.min(dt,0.05); BV.clock+=dt;
-  MOL4.forEach(function(m){if(!BV.on[m.k])return;BV.acc[m.k]=(BV.acc[m.k]||0)+dt*m.w*BV.flow;while(BV.acc[m.k]>=1){BV.acc[m.k]-=1;if(BV.parts.length<420)bvSpawn(m.k);}});
-  if(BV.rbc){BV.acc.rbc=(BV.acc.rbc||0)+dt*2.6*(BV.hct/0.4)*BV.rbcFlow;while(BV.acc.rbc>=1){BV.acc.rbc-=1;bvSpawn('rbc');}}
+  var cap=BV.real?7000:420;
+  MOL4.forEach(function(m){if(!BV.on[m.k])return;var w=BV.real?(REAL[m.k]||0):m.w;BV.acc[m.k]=(BV.acc[m.k]||0)+dt*w*BV.flow;while(BV.acc[m.k]>=1){BV.acc[m.k]-=1;if(BV.parts.length<cap)bvSpawn(m.k);}});
+  // red cells: spawn rate set so they cover about Hct of the capillary area (area 236×360, cell area π·10², transit 360 px at 46·flow px/s)
+  if(BV.rbc){BV.acc.rbc=(BV.acc.rbc||0)+dt*BV.hct*(BX*CH/(Math.PI*100))*(46*BV.flow/CH);while(BV.acc.rbc>=1){BV.acc.rbc-=1;bvSpawn('rbc');}}
   var vcap=46*BV.flow,tau=0.35;
   for(var i=BV.parts.length-1;i>=0;i--){
     var p=BV.parts[i],s=30/Math.sqrt(p.r/2.3),kk=s*Math.sqrt(2*dt/tau);
@@ -1510,8 +1562,8 @@ function bvTick(dt,silent){
       var bias=0; if(p.fil){var rem=(p.yt-p.y)/vcap;bias=clamp((BX-p.r-p.x)/Math.max(0.35,rem),0,150);}
       p.x+=(p.vx+bias)*dt; p.y+=(p.vy+vcap)*dt;
       if(p.x<p.r){p.x=p.r;p.vx=Math.abs(p.vx);}
-      if(p.x>BX-p.r){ if(p.fil){p.st='cross';p.x=BX-p.r;} else {p.x=BX-p.r;p.vx=-Math.abs(p.vx);} }
-      if(p.y>CH+p.r){BV.parts.splice(i,1);continue;}
+      if(p.x>BX-p.r){ if(p.fil){p.st='cross';p.x=BX-p.r;bvTally(p.k,true);} else {p.x=BX-p.r;p.vx=-Math.abs(p.vx);} }
+      if(p.y>CH+p.r){if(p.k!=='rbc')bvTally(p.k,false);BV.parts.splice(i,1);continue;}
     } else if(p.st==='cross'){
       p.x+=30*dt; p.y+=(p.vy*0.15+5)*dt; if(p.x>BX2+p.r){p.st='bs';}
     } else {
@@ -1533,17 +1585,21 @@ function bvDraw(){
   c.globalAlpha=1;
   var gap=6+20*BV.size;
   for(var y3=2;y3<CH;y3+=32){c.fillStyle='#e7d6ac';c.strokeStyle='#b89f66';c.lineWidth=1;rrect(c,BX+26,y3+gap/2,BX2-BX-28,32-gap,6);c.fill();c.stroke();}
-  for(var i=0;i<BV.parts.length;i++){var p=BV.parts[i];
-    c.globalAlpha=p.y<0?0:1;
-    if(p.k==='rbc'){c.fillStyle='#c9363f';c.beginPath();c.arc(p.x,p.y,p.r,0,6.283);c.fill();c.fillStyle='#e2646c';c.beginPath();c.arc(p.x,p.y,p.r*0.5,0,6.283);c.fill();continue;}
-    c.fillStyle=p.c;c.beginPath();c.arc(p.x,p.y,p.r,0,6.283);c.fill();
-    if(p.r>4){c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=1;c.stroke();}
+  var i,p;
+  if(BV.real){c.fillStyle='#45ade6';for(i=0;i<BV.parts.length;i++){p=BV.parts[i];if(p.k==='water'&&p.y>=0)c.fillRect(p.x-0.9,p.y-0.9,1.8,1.8);}}
+  for(i=0;i<BV.parts.length;i++){p=BV.parts[i];
+    if(p.y<0||p.k==='rbc'||(BV.real&&p.k==='water'))continue;
+    c.fillStyle=p.c;c.beginPath();c.arc(p.x,p.y,BV.real?Math.max(p.r,3.6):p.r,0,6.283);c.fill();
+    if(p.r>4||BV.real){c.strokeStyle='rgba(255,255,255,.95)';c.lineWidth=1;c.stroke();}
   }
+  for(i=0;i<BV.parts.length;i++){p=BV.parts[i];if(p.k!=='rbc'||p.y<-p.r)continue;
+    c.globalAlpha=0.9;c.fillStyle='#c9363f';c.beginPath();c.arc(p.x,p.y,p.r,0,6.283);c.fill();c.fillStyle='#e2646c';c.beginPath();c.arc(p.x,p.y,p.r*0.5,0,6.283);c.fill();}
   c.globalAlpha=1;
   c.font='500 12px Inter, sans-serif'; c.textAlign='left'; c.fillStyle='rgba(255,255,255,.85)';
   c.fillRect(4,4,150,20); c.fillRect(CW-160,4,156,20); c.fillRect(4,CH-24,104,20); c.fillRect(CW-104,CH-24,100,20);
   c.fillStyle='#7d2731'; c.fillText('Capillary · from afferent ↓',8,18); c.fillText('↓ to efferent',8,CH-10);
   c.fillStyle='#7a6a2e'; c.textAlign='right'; c.fillText("Bowman's space",CW-8,18); c.fillText('↓ to tubule',CW-8,CH-10);
+  if(BV.paused){c.textAlign='center';c.font='600 13px Inter, sans-serif';c.fillStyle='rgba(255,255,255,.92)';rrect(c,CW/2-118,CH/2-16,236,32,8);c.fill();c.fillStyle='#33414f';c.fillText('Stopped · press ▶ Start to run',CW/2,CH/2+5);}
 }
 function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.quadraticCurveTo(x+w,y,x+w,y+r);c.lineTo(x+w,y+h-r);c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);c.lineTo(x+r,y+h);c.quadraticCurveTo(x,y+h,x,y+h-r);c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r,y);c.closePath();}
 
@@ -1564,10 +1620,10 @@ function render4a(){
   $('o-charge').textContent=Math.round(BV.charge*100)+'%'; $('o-size').textContent=Math.round(BV.size*100)+'%';
   qsa('#molChips button').forEach(function(b){b.classList.toggle('off',!ON4A[b.dataset.k]);});
 }
-$('molChips').innerHTML=MOL4.map(function(m){return '<button data-k="'+m.k+'"><span class="mdot" style="background:'+m.c+'"></span>'+m.n+'</button>';}).join('');
-$('molChips').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var k=b.dataset.k;ON4A[k]=ON4A[k]?0:1;BV.on=ON4A;render4a();bvMount(qs('#p-4a .barrier-slot'),{on:ON4A});});
-$('s-charge').addEventListener('input',function(){BV.charge=+this.value;BV.parts.forEach(function(p){if(p.st==='cap'&&p.k!=='rbc')p.fil=Math.random()<BV.ff*thK(p.k,BV.charge,BV.size);});render4a();});
-$('s-size').addEventListener('input',function(){BV.size=+this.value;BV.parts.forEach(function(p){if(p.st==='cap'&&p.k!=='rbc')p.fil=Math.random()<BV.ff*thK(p.k,BV.charge,BV.size);});render4a();});
+$('molChips').innerHTML=MOL4.filter(function(m){return m.k!=='water';}).map(function(m){return '<button data-k="'+m.k+'"><span class="mdot" style="background:'+m.c+'"></span>'+m.n+'</button>';}).join('');
+$('molChips').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var k=b.dataset.k;ON4A[k]=ON4A[k]?0:1;BV.on=ON4A;render4a();bvMount(qs('#p-4a .barrier-slot'),{on:ON4A,note:NOTE4A});});
+$('s-charge').addEventListener('input',function(){BV.charge=+this.value;bvReroll();render4a();});
+$('s-size').addEventListener('input',function(){BV.size=+this.value;bvReroll();render4a();});
 function renderSieve(){
   var logS=$('sieveLog').checked,W=560,H=300;
   var CZ=[{z:1,c:'#d97a5f',n:'positive'},{z:0,c:'#8b93a0',n:'neutral'},{z:-1,c:'#05769e',n:'negative'}],lines=[];
@@ -1593,21 +1649,22 @@ FINDS['4b']={steps:[
   {gate:function(){return S4S.saw?null:'Drag “Slits widened” to at least 60% and watch the curves.';},type:'mcq',q:'What did widening the slits do to the curves?',
    opts:[['Shifted them right, so bigger molecules get through',true],['Shifted them left, so fewer molecules get through',false,'Watch where each curve crosses θ = 0.5 as you drag the slider.'],['Nothing changed',false,'Drag the slider again and watch the curves.']],
    reveal:'<p>Damage to the size barrier, as in glomerulonephritis, lets larger proteins such as albumin and even IgG through. Losing the charge barrier, as in minimal change disease, mainly affects negatively charged albumin. Both show up as protein in the urine.</p>'}]};
-ENTER['4a']=function(re){BV.ff=0.21;BV.flow=1;if(!re)bvMount(qs('#p-4a .barrier-slot'),{on:ON4A});render4a();};
+ENTER['4a']=function(re){BV.ff=0.21;BV.flow=1;if(!re)bvMount(qs('#p-4a .barrier-slot'),{on:ON4A,note:NOTE4A});render4a();};
 LEAVE['4a']=function(){BV.charge=0;BV.size=0;$('s-charge').value=0;$('s-size').value=0;};
 FINDS['4a']={steps:[{type:'mcq',q:'Compare the two bar charts. The Na⁺ concentration in Bowman\'s space is…',
   opts:[['lower than in plasma, because only some Na⁺ gets through',false,'Read the two Na⁺ bars: are the numbers different?'],['the same as in plasma',true],['higher than in plasma, because water is held back',false,'Water crosses freely. Read the two Na⁺ bars.']],
   onSolve:function(){unlock('theta');},
-  reveal:'<p>Small solutes ride along with the water, so the filtrate has the <b>same</b> Na⁺, Cl⁻ and glucose concentrations as plasma. Albumin is the exception: it almost never crosses, so its filtrate concentration is near zero. The ratio of the two concentrations is the molecule\'s <b>relative permeability</b>, or sieving coefficient θ.</p><div class="eqbig">θ = C_filtrate ⁄ C_plasma</div><p>θ = 1 means the molecule passes as freely as water. θ = 0 means it is held back completely. Next, 4B maps θ for every molecule.</p>'},
+  reveal:'<p>Small solutes ride along with the water, so the filtrate has the <b>same</b> Na⁺, Cl⁻ and glucose concentrations as plasma. Albumin is the exception: it almost never crosses, so its filtrate concentration is near zero. The ratio of the two concentrations is the molecule\'s <b>relative permeability</b>, or sieving coefficient θ.</p><div class="eqbig">θ = C<sub>filtrate</sub> ⁄ C<sub>plasma</sub></div><p>θ = 1 means the molecule passes as freely as water. θ = 0 means it is held back completely. Next, 4B maps θ for every molecule.</p>'},
   {type:'mcq',q:'Strip away the negative charge (Charge barrier lost → 100%). Which molecule\'s filtrate bar changes most?',
    opts:[['Na⁺',false,'Small ions already pass freely. Look for a big, negatively charged molecule.'],['Glucose',false,'Glucose is small and neutral. It already passes freely.'],['Albumin',true],['None of them',false,'Watch the right-hand chart as you move the charge slider.']],
    reveal:'<p>Albumin is negatively charged, and so is the basement membrane. Like charges repel, so the charge barrier holds albumin back even more than its size alone would. Lose the charge (as in minimal change disease) and albumin leaks into the urine.</p>'}]};
 
 /* ---------- 4B · filtration fraction ---------- */
 var S4B={rpf:300,gfr:63};
-var ON4B={water:1,na:1,cl:1,glucose:0,inulin:0,myoglobin:0,hemoglobin:0,albumin:1,igg:0};
+var ON4B={water:1,na:1,cl:1,glucose:0,inulin:0,myoglobin:0,hemoglobin:0,albumin:0,igg:0};
+var REAL_NOTE='Realistic proportions · about 400 water molecules (tiny blue dots) for every Na⁺ ion. Albumin is left out because there is only about 1 albumin for every 90,000 water molecules, too rare to see at this scale. Molecule sizes are not to scale.';
 function apply4b(reset){BV.ff=clamp(S4B.gfr/S4B.rpf,0,1);BV.flow=S4B.rpf/300;BV.charge=0;BV.size=0;
-  if(reset){BV.parts.forEach(function(p){if(p.st==='cap')p.fil=Math.random()<BV.ff*thK(p.k,0,0);});bvResetCount();}
+  if(reset){bvReroll();bvResetCount();clearTimeout(BV.settleT);BV.settleT=setTimeout(bvSettle,200);}
   $('o-rpf4').textContent=S4B.rpf+' nL/min'; $('o-gfr4').textContent=S4B.gfr+' nL/min';
 }
 function render4bCounts(){var c=bvCounts(),show=isSolved('4c',0);$('ct-in').textContent=c.in;$('ct-f').textContent=c.f;$('ct-out').textContent=c.out;
@@ -1617,13 +1674,14 @@ function render4bCounts(){var c=bvCounts(),show=isSolved('4c',0);$('ct-in').text
 $('s-rpf4').addEventListener('input',function(){S4B.rpf=+this.value;apply4b(true);refreshGate('4c');});
 $('s-gfr4').addEventListener('input',function(){S4B.gfr=+this.value;apply4b(true);refreshGate('4c');});
 $('ctReset').addEventListener('click',function(){bvResetCount();refreshGate('4c');});
-$('bvPause').addEventListener('click',function(){BV.paused=!BV.paused;this.textContent=BV.paused?'▶ Play':'❚❚ Pause';});
-ENTER['4c']=function(re){apply4b(false);if(re){render4bCounts();return;}bvMount(qs('#p-4c .barrier-slot'),{on:ON4B});apply4b(true);};
+$('bvStart').addEventListener('click',function(){bvSetRun(true);});
+$('bvStop').addEventListener('click',function(){bvSetRun(false);});
+ENTER['4c']=function(re){apply4b(false);if(re){render4bCounts();return;}bvMount(qs('#p-4c .barrier-slot'),{on:ON4B,real:true,stopped:true,note:REAL_NOTE});render4bCounts();};
 FINDS['4c']={steps:[
-  {gate:function(){return bvCounts().in<150?'Let at least 150 water molecules finish their trip through the capillary (counted so far: '+BV.cnt.in+').':null;},
+  {gate:function(){return bvCounts().in<2000?'Press ▶ Start and let at least 2,000 water molecules finish their trip through the capillary (counted so far: '+BV.cnt.in+').':null;},
    type:'num',pct:true,q:'From your counts, what fraction of the water that enters the capillary ends up as filtrate?',unit:'(e.g. 0.5)',
    ans:function(){var c=bvCounts();return c.in?c.f/c.in:BV.ff;},tol:{abs:0.045},hint:'Fraction = water filtered ÷ water in.',
-   reveal:'<p>Only about <b>one fifth</b>. The other four fifths stay in the capillary and leave through the efferent arteriole. That fraction has a name: the <b>filtration fraction</b>.</p><p>Why count water? Plasma volume <i>is</i> mostly water, and the filtration fraction is about volume. The table now shows the fraction for every molecule: Na⁺ and Cl⁻ cross in the same fraction as water because they ride along with it, while albumin stays behind.</p>'},
+   reveal:'<p>Only about <b>one fifth</b>. The other four fifths stay in the capillary and leave through the efferent arteriole. That fraction has a name: the <b>filtration fraction</b>.</p><p>Why count water? Plasma volume <i>is</i> mostly water, and the filtration fraction is about volume. The table now shows the fraction for every molecule: Na⁺ and Cl⁻ cross in about the same fraction as water because they ride along with it. Their counts are small because there are about 400 water molecules for every Na⁺ ion, so their fractions bounce around more. Albumin is not shown at these true proportions (about 1 for every 90,000 water molecules), but 4A showed that it stays behind.</p>'},
   {type:'mcq',q:'Halve the plasma flow while keeping GFR the same. The filtration fraction…',
    opts:[['halves',false,'Try it with the sliders and recount.'],['stays the same',false,'Try it with the sliders and recount.'],['doubles',true]],
    onSolve:function(){unlock('ff');},
@@ -1636,7 +1694,7 @@ function lpInv(pi){var lo=0,hi=25;for(var i=0;i<46;i++){var m=(lo+hi)/2;if(lp(m)
 
 /* ---------- 4C · blood vs plasma ---------- */
 var S4C={hct:0.40,rbf:500};
-var ON4C={water:1,na:0,cl:0,glucose:0,inulin:0,myoglobin:0,hemoglobin:0,albumin:1,igg:0};
+var ON4C={water:1,na:1,cl:1,glucose:0,inulin:0,myoglobin:0,hemoglobin:0,albumin:0,igg:0};
 function render4c(){
   var rpf=(1-S4C.hct)*S4C.rbf,ok=isSolved('4d',0);
   BV.hct=S4C.hct; BV.flow=rpf/300; BV.rbcFlow=S4C.rbf/500; BV.ff=clamp(63/rpf,0,1);
@@ -1653,7 +1711,7 @@ function render4c(){
 }
 $('s-hct4').addEventListener('input',function(){S4C.hct=+this.value;render4c();});
 $('s-rbf4').addEventListener('input',function(){S4C.rbf=+this.value;render4c();});
-ENTER['4d']=function(re){render4c();if(!re)bvMount(qs('#p-4d .barrier-slot'),{on:ON4C,rbc:true});};
+ENTER['4d']=function(re){render4c();if(!re)bvMount(qs('#p-4d .barrier-slot'),{on:ON4C,rbc:true,real:true,stopped:true,note:REAL_NOTE+' Red blood cells fill about the hematocrit fraction of the capillary.'});};
 FINDS['4d']={steps:[
   {type:'num',q:function(){return 'With your current settings (blood flow '+S4C.rbf+' nL/min, Hct '+fmt(S4C.hct,2)+'), how much <b>plasma</b> flows into the glomerulus each minute?';},unit:'nL/min',
    ans:function(){return (1-S4C.hct)*S4C.rbf;},tol:{rel:0.03},hint:'Hct is the fraction of blood volume that is red cells. The rest is plasma.',
@@ -1701,8 +1759,8 @@ function syncCS(){$('s-ra').value=CS.ra;$('s-re').value=CS.re;$('s-hct').value=C
 [['s-ra','ra'],['s-re','re'],['s-hct','hct'],['s-map','map'],['s-kf','kf'],['s-pbs','pbs'],['s-pigc','pigc'],['s-pibs','pibs']].forEach(function(p){$(p[0]).addEventListener('input',function(){CS[p[1]]=+this.value;qsa('#glomPresets button').forEach(function(b){b.classList.remove('active');});$('glomNote').innerHTML='';render5a();});});
 $('autoT').addEventListener('change',function(){CS.autoOn=this.checked;if(!CS.autoOn){dyn.am=1;dyn.at=1;}render5a();});
 var GLOM_PRE={base:{},affC:{ra:2},effC:{re:2},recipUp:{ra:0.5,re:1.3},recipDn:{ra:1.5,re:0.7},onc:{pigc:35}};
-var GLOM_NOTE={base:'All settings back to normal.',affC:'Afferent constriction: P_GC, RPF and GFR all fall.',effC:'Efferent constriction: P_GC rises, RPF falls, so FF rises. Push R_e higher and GFR falls again as filtration equilibrium arrives.',
-  recipUp:'Equal and opposite resistance changes: flow holds, P_GC rises.',recipDn:'The mirror image: flow holds, P_GC falls.',onc:'A stronger opposing force: NFP and GFR fall with no change in flow.'};
+var GLOM_NOTE={base:'All settings back to normal.',affC:'Afferent constriction: P<sub>GC</sub>, RPF and GFR all fall.',effC:'Efferent constriction: P<sub>GC</sub> rises, RPF falls, so FF rises. Push R<sub>e</sub> higher and GFR falls again as filtration equilibrium arrives.',
+  recipUp:'Equal and opposite resistance changes: flow holds, P<sub>GC</sub> rises.',recipDn:'The mirror image: flow holds, P<sub>GC</sub> falls.',onc:'A stronger opposing force: NFP and GFR fall with no change in flow.'};
 $('glomPresets').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var k=b.dataset.p;CS=Object.assign({},DEF,GLOM_PRE[k]);dyn.am=1;dyn.at=1;syncCS();render5a();
   qsa('#glomPresets button').forEach(function(x){x.classList.toggle('active',x===b);});$('glomNote').innerHTML=GLOM_NOTE[k];});
 function tickDyn(dt){
@@ -1713,15 +1771,15 @@ function tickDyn(dt){
 }
 /* snapshots A/B */
 var SNAP={A:null,B:null};
-function settingsText(s){var p=[];['ra','re','hct','map','kf','pbs','pigc','pibs'].forEach(function(k){if(Math.abs(s[k]-DEF[k])>1e-9)p.push(({ra:'R_a',re:'R_e',hct:'Hct',map:'MAP',kf:'Kf',pbs:'P_BS',pigc:'π_GC',pibs:'π_BS'})[k]+' '+(+(+s[k]).toFixed(2)));});if(s.autoOn)p.push('auto on');if(s.link)p.push('protein leak');return p.length?p.join(', '):'baseline';}
+function settingsText(s){var p=[];['ra','re','hct','map','kf','pbs','pigc','pibs'].forEach(function(k){if(Math.abs(s[k]-DEF[k])>1e-9)p.push(({ra:'R<sub>a</sub>',re:'R<sub>e</sub>',hct:'Hct',map:'MAP',kf:'Kf',pbs:'P<sub>BS</sub>',pigc:'π<sub>GC</sub>',pibs:'π<sub>BS</sub>'})[k]+' '+(+(+s[k]).toFixed(2)));});if(s.autoOn)p.push('auto on');if(s.link)p.push('protein leak');return p.length?p.join(', '):'baseline';}
 function renderSnap(){
   var A=SNAP.A,B=SNAP.B; if(!A&&!B){$('snapGrid').innerHTML='<p class="note">Take snapshot A, change something, then take snapshot B to compare.</p>';return;}
-  var rowsS=[['P_GC','pgc',0,'mmHg'],['RBF','rbf',0,'mL/min'],['RPF','rpf',0,'mL/min'],['GFR','gfr',0,'mL/min'],['FF','ff',2,''],['NFP','nfp',0,'mmHg']];
+  var rowsS=[['P<sub>GC</sub>','pgc',0,'mmHg'],['RBF','rbf',0,'mL/min'],['RPF','rpf',0,'mL/min'],['GFR','gfr',0,'mL/min'],['FF','ff',2,''],['NFP','nfp',0,'mmHg']];
   var h='<div class="snap"><span class="h"></span><span class="h">A</span><span class="h">B</span><span class="h">Change</span>';
   rowsS.forEach(function(r){var a=A?A[r[1]]:null,b=B?B[r[1]]:null,d='';
     if(a!=null&&b!=null&&Math.abs(a)>1e-6){var pc=100*(b-a)/Math.abs(a);d='<span class="d '+(pc>1?'up':pc<-1?'dn':'')+'">'+(pc>0?'+':'')+fmt(pc,0)+'%</span>';}
     h+='<span>'+r[0]+'</span><span>'+(a==null?'–':fmt(a,r[2]))+'</span><span>'+(b==null?'–':fmt(b,r[2]))+'</span>'+(d||'<span></span>');});
-  h+='</div><p class="note" style="font-size:12px">A: '+(A?esc(A.desc):'–')+'<br>B: '+(B?esc(B.desc):'–')+'</p>';
+  h+='</div><p class="note" style="font-size:12px">A: '+(A?A.desc:'–')+'<br>B: '+(B?B.desc:'–')+'</p>';
   $('snapGrid').innerHTML=h;
 }
 qsa('[data-snap]').forEach(function(b){b.addEventListener('click',function(){var m=core();SNAP[b.dataset.snap]={pgc:m.Pgc,rbf:m.RBF,rpf:m.RPF,gfr:m.GFR,ff:m.FF,nfp:m.NFP,desc:settingsText(CS)};
@@ -1731,23 +1789,23 @@ ENTER['5a']=function(re){if(!re)gvMount(qs('#p-5a .glom-slot'),{maxW:'350px'});r
 
 /* ---------------- 5B · clinical cases ---------------- */
 var CLIN={
-  base:{n:'Healthy',s:{},story:'A healthy adult at rest. Use this one to check the baseline.',t:'<b>Healthy baseline.</b> P_GC about 60 mmHg, GFR about 125 mL/min, FF about 0.2.'},
-  dehydration:{n:'Dehydration',s:{re:1.8,hct:0.43,pigc:26,map:95},story:'Two days of vomiting and little to drink. Blood pressure is low-normal and angiotensin II is high.',t:'<b>Dehydration.</b> Angiotensin II constricts the <b>efferent</b> arteriole more than the afferent. That props up P_GC, so GFR is nearly preserved while renal blood flow falls, and the filtration fraction rises.'},
-  nsaid:{n:'NSAID',s:{ra:1.6,re:1.2,map:95},story:'An older patient, already a little dry, starts high-dose ibuprofen for back pain.',t:'<b>NSAID.</b> Prostaglandins normally hold the afferent arteriole open. Blocking them constricts the <b>afferent</b> side, so P_GC, renal blood flow and GFR all fall.'},
-  acei:{n:'ACE inhibitor',s:{re:0.75},story:'A patient with high blood pressure starts an ACE inhibitor, which blocks angiotensin II production.',t:'<b>ACE inhibitor.</b> Without angiotensin II the <b>efferent</b> arteriole relaxes. Flow rises a little, but P_GC, GFR and FF fall. Lower glomerular pressure protects the kidney over years.'},
-  diabetes:{n:'Early diabetes',s:{ra:0.6},story:'Newly diagnosed diabetes with very high blood sugar. The afferent arterioles are dilated.',t:'<b>Early diabetes.</b> Afferent dilation lets more pressure and flow through, so P_GC rises and drives <b>hyperfiltration</b>, an early and damaging phase.'},
+  base:{n:'Healthy',s:{},story:'A healthy adult at rest. Use this one to check the baseline.',t:'<b>Healthy baseline.</b> P<sub>GC</sub> about 60 mmHg, GFR about 125 mL/min, FF about 0.2.'},
+  dehydration:{n:'Dehydration',s:{re:1.8,hct:0.43,pigc:26,map:95},story:'Two days of vomiting and little to drink. Blood pressure is low-normal and angiotensin II is high.',t:'<b>Dehydration.</b> Angiotensin II constricts the <b>efferent</b> arteriole more than the afferent. That props up P<sub>GC</sub>, so GFR is nearly preserved while renal blood flow falls, and the filtration fraction rises.'},
+  nsaid:{n:'NSAID',s:{ra:1.6,re:1.2,map:95},story:'An older patient, already a little dry, starts high-dose ibuprofen for back pain.',t:'<b>NSAID.</b> Prostaglandins normally hold the afferent arteriole open. Blocking them constricts the <b>afferent</b> side, so P<sub>GC</sub>, renal blood flow and GFR all fall.'},
+  acei:{n:'ACE inhibitor',s:{re:0.75},story:'A patient with high blood pressure starts an ACE inhibitor, which blocks angiotensin II production.',t:'<b>ACE inhibitor.</b> Without angiotensin II the <b>efferent</b> arteriole relaxes. Flow rises a little, but P<sub>GC</sub>, GFR and FF fall. Lower glomerular pressure protects the kidney over years.'},
+  diabetes:{n:'Early diabetes',s:{ra:0.6},story:'Newly diagnosed diabetes with very high blood sugar. The afferent arterioles are dilated.',t:'<b>Early diabetes.</b> Afferent dilation lets more pressure and flow through, so P<sub>GC</sub> rises and drives <b>hyperfiltration</b>, an early and damaging phase.'},
   ckd:{n:'Chronic kidney disease',s:{kf:2.0,ra:1.2},story:'Years of kidney disease have destroyed many nephrons.',t:'<b>Chronic kidney disease.</b> Fewer nephrons means less filter area, so <b>Kf falls</b> and GFR drops even though the pressures barely change.'},
-  obstruction:{n:'Urinary obstruction',s:{pbs:27},story:'A kidney stone blocks the ureter. Urine backs up toward the kidney.',t:'<b>Obstruction.</b> Fluid backs up and <b>P_BS rises</b>, opposing filtration. Blood flow is untouched, so FF falls.'},
-  nephrotic:{n:'Nephrotic syndrome',s:{charge:0.85,link:true,kf:5.5},story:'Heavy protein in the urine and swollen ankles. The filter has lost its negative charge.',t:'<b>Nephrotic syndrome.</b> Albumin leaks out and plasma albumin falls, so <b>π_GC weakens</b> and favors filtration. Filter damage also lowers Kf, so GFR often ends near normal.'},
-  hemorrhage:{n:'Hemorrhage',s:{map:80,ra:1.1,re:2.0,hct:0.36},story:'A car crash with major blood loss. Sympathetic nerves are firing hard.',t:'<b>Hemorrhage.</b> Pressure falls and both arterioles constrict. Flow drops steeply while efferent constriction props up P_GC, so GFR falls less than flow and FF rises.'},
-  ras:{n:'Renal artery stenosis',s:{map:75,re:2.2},story:'A narrowed renal artery lowers the pressure reaching this kidney. Renin is high.',t:'<b>Renal artery stenosis.</b> Less pressure reaches the kidney, so flow and GFR fall. Angiotensin II squeezes the efferent arteriole hard, which keeps P_GC from collapsing and saves much of the GFR. Compare the next case, where that support is taken away.'},
-  heartfail:{n:'Heart failure',s:{map:90,re:1.6,ra:1.15},story:'A weak heart pumps less blood. Renal blood flow is low, and the renin–angiotensin system and sympathetic nerves are switched on.',t:'<b>Heart failure.</b> Low cardiac output cuts renal plasma flow. Angiotensin II constricts the <b>efferent</b> arteriole, which props up P_GC, so GFR falls much less than plasma flow and the <b>filtration fraction rises</b>.'},
-  angii:{n:'Angiotensin II excess',s:{ra:1.4,re:1.8},story:'A renin-secreting tumor floods the body with angiotensin II. Blood pressure is held near normal.',t:'<b>Angiotensin II excess.</b> Angiotensin II constricts both arterioles, the <b>efferent</b> most. Plasma flow falls, P_GC rises, GFR holds steady, and the <b>filtration fraction rises</b>. An ACE inhibitor does the opposite and lowers FF.'},
-  rasacei:{n:'Stenosis + ACE inhibitor',s:{map:75,re:0.9},story:'The same narrowed renal artery, but now the patient starts an ACE inhibitor.',t:'<b>Stenosis plus ACE inhibitor.</b> The drug removes the efferent constriction that was holding GFR up. P_GC collapses and <b>GFR falls sharply</b>, which is why ACE inhibitors are avoided in bilateral stenosis.'}
+  obstruction:{n:'Urinary obstruction',s:{pbs:27},story:'A kidney stone blocks the ureter. Urine backs up toward the kidney.',t:'<b>Obstruction.</b> Fluid backs up and <b>P<sub>BS</sub> rises</b>, opposing filtration. Blood flow is untouched, so FF falls.'},
+  nephrotic:{n:'Nephrotic syndrome',s:{charge:0.85,link:true,kf:5.5},story:'Heavy protein in the urine and swollen ankles. The filter has lost its negative charge.',t:'<b>Nephrotic syndrome.</b> Albumin leaks out and plasma albumin falls, so <b>π<sub>GC</sub> weakens</b> and favors filtration. Filter damage also lowers Kf, so GFR often ends near normal.'},
+  hemorrhage:{n:'Hemorrhage',s:{map:80,ra:1.1,re:2.0,hct:0.36},story:'A car crash with major blood loss. Sympathetic nerves are firing hard.',t:'<b>Hemorrhage.</b> Pressure falls and both arterioles constrict. Flow drops steeply while efferent constriction props up P<sub>GC</sub>, so GFR falls less than flow and FF rises.'},
+  ras:{n:'Renal artery stenosis',s:{map:75,re:2.2},story:'A narrowed renal artery lowers the pressure reaching this kidney. Renin is high.',t:'<b>Renal artery stenosis.</b> Less pressure reaches the kidney, so flow and GFR fall. Angiotensin II squeezes the efferent arteriole hard, which keeps P<sub>GC</sub> from collapsing and saves much of the GFR. Compare the next case, where that support is taken away.'},
+  heartfail:{n:'Heart failure',s:{map:90,re:1.6,ra:1.15},story:'A weak heart pumps less blood. Renal blood flow is low, and the renin–angiotensin system and sympathetic nerves are switched on.',t:'<b>Heart failure.</b> Low cardiac output cuts renal plasma flow. Angiotensin II constricts the <b>efferent</b> arteriole, which props up P<sub>GC</sub>, so GFR falls much less than plasma flow and the <b>filtration fraction rises</b>.'},
+  angii:{n:'Angiotensin II excess',s:{ra:1.4,re:1.8},story:'A renin-secreting tumor floods the body with angiotensin II. Blood pressure is held near normal.',t:'<b>Angiotensin II excess.</b> Angiotensin II constricts both arterioles, the <b>efferent</b> most. Plasma flow falls, P<sub>GC</sub> rises, GFR holds steady, and the <b>filtration fraction rises</b>. An ACE inhibitor does the opposite and lowers FF.'},
+  rasacei:{n:'Stenosis + ACE inhibitor',s:{map:75,re:0.9},story:'The same narrowed renal artery, but now the patient starts an ACE inhibitor.',t:'<b>Stenosis plus ACE inhibitor.</b> The drug removes the efferent constriction that was holding GFR up. P<sub>GC</sub> collapses and <b>GFR falls sharply</b>, which is why ACE inhibitors are avoided in bilateral stenosis.'}
 };
 var CLIN_ORDER=['dehydration','heartfail','angii','acei','nsaid','diabetes','ckd','obstruction','nephrotic','hemorrhage','ras','rasacei'];
 var FFSET=['dehydration','heartfail','angii','acei'];
-var PV=[['rbf','Renal blood flow','RBF',0],['pgc','P_GC','Pgc',0],['gfr','GFR','GFR',0],['ff','Filtration fraction','FF',2]];
+var PV=[['rbf','Renal blood flow','RBF',0],['pgc','P<sub>GC</sub>','Pgc',0],['gfr','GFR','GFR',0],['ff','Filtration fraction','FF',2]];
 var CL={key:'dehydration',pred:{},checked:false};
 PROG.clin=PROG.clin||{};
 function clinSettings(k){var o=Object.assign({},DEF,(CLIN[k]||CLIN.base).s);o.autoOn=false;return o;}
@@ -1757,7 +1815,7 @@ function renderClin(){
   var base=core(clinSettings('base'),1),m=core(clinSettings(CL.key),1),h='';
   PV.forEach(function(v){
     h+='<span class="pl">'+v[1]+'</span>';
-    [['up','↑'],['eq','↔'],['dn','↓']].forEach(function(d){h+='<button data-v="'+v[0]+'" data-d="'+d[0]+'" class="'+(CL.pred[v[0]]===d[0]?'sel':'')+'" '+(CL.checked?'disabled':'')+' aria-label="'+v[1]+' '+d[0]+'">'+d[1]+'</button>';});
+    [['up','↑'],['eq','↔'],['dn','↓']].forEach(function(d){h+='<button data-v="'+v[0]+'" data-d="'+d[0]+'" class="'+(CL.pred[v[0]]===d[0]?'sel':'')+'" '+(CL.checked?'disabled':'')+' aria-label="'+v[1].replace(/<[^>]+>/g,'')+' '+d[0]+'">'+d[1]+'</button>';});
     if(CL.checked){var a=base[v[2]],b=m[v[2]],dd=dirOf(a,b),ok=CL.pred[v[0]]===dd;
       h+='<span class="res '+(ok?'ok':'no')+'">'+(ok?'✓ ':'✗ ')+fmt(a,v[3])+' → '+fmt(b,v[3])+' ('+({up:'↑',dn:'↓',eq:'↔'})[dd]+')</span>';}
     else h+='<span></span>';
@@ -1775,7 +1833,7 @@ function renderClin(){
 $('predGrid').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||CL.checked)return;CL.pred[b.dataset.v]=b.dataset.d;renderClin();});
 $('clCheck').addEventListener('click',function(){CL.checked=true;PROG.clin[CL.key]=true;if(Object.keys(PROG.clin).length>=3&&!PROG.done['5b']){PROG.done['5b']=true;}save();refreshNav();renderClin();});
 $('clinPresets').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;CL={key:b.dataset.c,pred:{},checked:false};renderClin();});
-$('clOpen').addEventListener('click',function(){CS=clinSettings(CL.key);dyn.am=1;dyn.at=1;syncCS();go('5a');$('glomNote').innerHTML='Loaded <b>'+CLIN[CL.key].n+'</b>: '+esc(settingsText(CS))+'.';});
+$('clOpen').addEventListener('click',function(){CS=clinSettings(CL.key);dyn.am=1;dyn.at=1;syncCS();go('5a');$('glomNote').innerHTML='Loaded <b>'+CLIN[CL.key].n+'</b>: '+settingsText(CS)+'.';});
 ENTER['5b']=renderClin;
 
 /* ---------------- 5C · autoregulation ---------------- */
@@ -1940,11 +1998,11 @@ ENTER['6d']=renderCr;
 FINDS['6d']={steps:[{gate:function(){var g=rows('6d').map(function(r){return r.g;});var u={};g.forEach(function(x){u[x]=1;});return (Object.keys(u).length<4||Math.max.apply(null,g)-Math.min.apply(null,g)<60)?'Measure at least 4 different GFRs spread over 60 mL/min or more.':null;},
   type:'mcq',q:'Find two of your points where GFR halves (for example 100 → 50). Plasma creatinine…',
   opts:[['halves',false,'Lower GFR means less is cleared.'],['rises by a fixed 1 mg/dL every time',false,'Compare the change at high GFR with the change at low GFR.'],['doubles',true],['barely changes',false,'Look at your low-GFR points.']],
-  reveal:'<div class="eqbig">P_Cr = production ⁄ GFR</div><p>At steady state the kidney must excrete what muscle makes, so P_Cr × GFR stays constant. The curve is flat at high GFR and steep at low GFR: losing half of kidney function only moves creatinine from about 1.0 to 2.0 mg/dL, which is easy to miss early.</p>'}]};
+  reveal:'<div class="eqbig">P<sub>Cr</sub> = production ⁄ GFR</div><p>At steady state the kidney must excrete what muscle makes, so P<sub>Cr</sub> × GFR stays constant. The curve is flat at high GFR and steep at low GFR: losing half of kidney function only moves creatinine from about 1.0 to 2.0 mg/dL, which is easy to miss early.</p>'}]};
 /* =====================================================================
    Main loop, navigation wiring, reset, start-up
    ===================================================================== */
-var GV_PAGES={'1a':1,'1b':1,'2a':1,'2b':1,'2c':1,'2d':1,'2e':1,'3a':1,'3b':1,'3c':1,'5a':1};
+var GV_PAGES={'1a':1,'2a':1,'2b':1,'2c':1,'2d':1,'2e':1,'3a':1,'3b':1,'3c':1,'5a':1};
 var BV_PAGES={'4a':1,'4c':1,'4d':1};
 var lastT=0,slowT=0,dynT=0;
 function frame(now){
@@ -1952,7 +2010,7 @@ function frame(now){
   if(!document.hidden){
     if(GV_PAGES[current]&&!reduceMotion) gvTick(dt);
     if(BV_PAGES[current]) bvTick(reduceMotion?0:dt);
-    if(current==='1b') tickCol(dt);
+    if(current==='1b') tickDye(dt);
     tickMeasure(dt);
     slowT+=dt;
     if(slowT>0.25){slowT=0; if(current==='4c'){render4bCounts();refreshGate('4c');}}
@@ -1981,8 +2039,8 @@ window.addEventListener('hashchange',function(){var h=location.hash.replace('#',
 /* ---------- reset a single subsection ---------- */
 var RESET={
   '1a':function(){PROG.hunt=[];},
-  '1b':function(){COL.running=false;COL.t=0;COL.V=0;COL.dead=0;COL.snaps=[];COL.msg='';$('colStart').textContent='▶ Start collection';},
-  '4a':function(){['water','na','cl','glucose','albumin'].forEach(function(k){ON4A[k]=1;});['inulin','myoglobin','hemoglobin','igg'].forEach(function(k){ON4A[k]=0;});BV.charge=0;BV.size=0;$('s-charge').value=0;$('s-size').value=0;},
+  '1b':function(){DYE.t=0;DYE.running=false;DYE.done=false;delete PROG.sn;},
+  '4a':function(){['na','cl','glucose','albumin'].forEach(function(k){ON4A[k]=1;});['water','inulin','myoglobin','hemoglobin','igg'].forEach(function(k){ON4A[k]=0;});BV.charge=0;BV.size=0;$('s-charge').value=0;$('s-size').value=0;},
   '4b':function(){S4S.charge=0;S4S.size=0;S4S.saw=false;$('s-charge2').value=0;$('s-size2').value=0;},
   '4c':function(){S4B.rpf=300;S4B.gfr=63;$('s-rpf4').value=300;$('s-gfr4').value=63;},
   '4d':function(){S4C.hct=0.4;S4C.rbf=500;$('s-hct4').value=0.4;$('s-rbf4').value=500;},
@@ -2021,7 +2079,7 @@ renderEq();
 var start=location.hash.replace('#','');
 go($('p-'+start)?start:'1a');
 requestAnimationFrame(frame);
-window.RFL={resetPage:resetPage,go:go,PROG:PROG,core:core,snGFR:snGFR,BV:BV,GV:GV,FINDS:FINDS,rows:rows,COL:COL,EXP_ST:EXP_ST,renderExp:renderExp,CLIN:CLIN,clinSettings:clinSettings};
+window.RFL={resetPage:resetPage,go:go,PROG:PROG,core:core,snGFR:snGFR,BV:BV,GV:GV,FINDS:FINDS,rows:rows,DYE:DYE,EXP_ST:EXP_ST,renderExp:renderExp,CLIN:CLIN,clinSettings:clinSettings};
 })();
 </script>
 </body>
